@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300" viewBox="0 0 2550 3300" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333333"/>
+    </marker>
+    <marker id="flechaGris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6B7280"/>
+    </marker>
+    <style>
+      .actorApp   { fill: #F4F8DC; stroke: #8FA600; stroke-width: 3; }
+      .actorFS    { fill: #E3F0FC; stroke: #4A7FB5; stroke-width: 3; }
+      .actorCF    { fill: #FDE6D2; stroke: #E07A3F; stroke-width: 3; }
+      .actorFCM   { fill: #EFE7FB; stroke: #7A5AC0; stroke-width: 3; }
+      .actorTit   { font-size: 38px; font-weight: 800; fill: #111111; }
+      .actorSub   { font-size: 34px; fill: #555555; }
+      .vida       { stroke: #C9CDD4; stroke-width: 2.5; stroke-dasharray: 10 9; }
+      .flecha     { fill: none; stroke: #333333; stroke-width: 3.5; }
+      .flechaPun  { fill: none; stroke: #6B7280; stroke-width: 3.5; stroke-dasharray: 12 9; }
+      .rotulo     { font-size: 34px; fill: #333333; }
+      .rotuloHalo { font-size: 34px; fill: #333333; paint-order: stroke; stroke: #FFFFFF; stroke-width: 9px; stroke-linejoin: round; }
+      .rotuloBold { font-weight: 700; }
+      .nota       { fill: #FFF9E6; stroke: #D9B84C; stroke-width: 3; }
+      .notaTxt    { font-size: 34px; fill: #333333; }
+      .seccion    { font-size: 42px; font-weight: 700; fill: #111111; }
+      .sub        { font-size: 34px; fill: #555555; }
+    </style>
+  </defs>
+
+  <rect width="2550" height="3300" fill="#FFFFFF"/>
+
+  <!-- ================= ENCABEZADO ================= -->
+  <rect x="236" y="96" width="10" height="62" fill="#B8D400"/>
+  <text x="270" y="150" font-size="58" font-weight="800" fill="#111111">Figura 4. Flujo del sistema de notificaciones push</text>
+  <text x="270" y="205" class="sub">REPCAMPUSOFT · Sprint 2 · Secuencia desde el evento hasta la alerta en el dispositivo</text>
+  <line x1="236" y1="240" x2="2314" y2="240" stroke="#D1D5DB" stroke-width="2"/>
+
+  <!-- ================= ACTORES ================= -->
+  <!-- App Flutter -->
+  <rect x="236" y="320" width="460" height="120" rx="18" class="actorApp"/>
+  <rect x="252" y="348" width="8" height="64" rx="4" fill="#8FA600"/>
+  <text x="284" y="372" class="actorTit">App Flutter</text>
+  <text x="284" y="414" class="actorSub">Cliente móvil · usuario</text>
+
+  <!-- Cloud Firestore -->
+  <rect x="775" y="320" width="460" height="120" rx="18" class="actorFS"/>
+  <rect x="791" y="348" width="8" height="64" rx="4" fill="#4A7FB5"/>
+  <text x="823" y="372" class="actorTit">Cloud Firestore</text>
+  <text x="823" y="414" class="actorSub">notifications · users</text>
+
+  <!-- Cloud Function -->
+  <rect x="1314" y="320" width="460" height="120" rx="18" class="actorCF"/>
+  <rect x="1330" y="348" width="8" height="64" rx="4" fill="#E07A3F"/>
+  <text x="1362" y="372" class="actorTit">Cloud Function</text>
+  <text x="1362" y="414" class="actorSub">enviarPushNotificacion</text>
+
+  <!-- FCM / APNs -->
+  <rect x="1853" y="320" width="460" height="120" rx="18" class="actorFCM"/>
+  <rect x="1869" y="348" width="8" height="64" rx="4" fill="#7A5AC0"/>
+  <text x="1901" y="372" class="actorTit">FCM / APNs</text>
+  <text x="1901" y="414" class="actorSub">Entrega al dispositivo</text>
+
+  <!-- Líneas de vida -->
+  <line x1="466" y1="440" x2="466" y2="2180" class="vida"/>
+  <line x1="1005" y1="440" x2="1005" y2="2180" class="vida"/>
+  <line x1="1544" y1="440" x2="1544" y2="2180" class="vida"/>
+  <line x1="2083" y1="440" x2="2083" y2="2180" class="vida"/>
+
+  <!-- ================= PASO 1: EVENTO ================= -->
+  <rect x="250" y="490" width="432" height="180" rx="14" class="nota"/>
+  <text x="274" y="536" class="notaTxt" font-weight="700">1. Evento en la app</text>
+  <text x="274" y="582" class="notaTxt">Reporte nuevo,</text>
+  <text x="274" y="622" class="notaTxt">cambio de estado</text>
+  <text x="274" y="662" class="notaTxt">o falla de la app</text>
+
+  <!-- ================= PASO 2 ================= -->
+  <path d="M466 760 H997" class="flecha" marker-end="url(#flecha)"/>
+  <text x="735" y="702" class="rotuloHalo" text-anchor="middle">2. WriteBatch / transacción</text>
+  <text x="735" y="742" class="rotuloHalo" text-anchor="middle">crea notifications/{id}</text>
+
+  <!-- ================= PASO 3 ================= -->
+  <path d="M1005 890 H1536" class="flecha" marker-end="url(#flecha)"/>
+  <text x="1270" y="832" class="rotuloHalo" text-anchor="middle">3. onDocumentCreated</text>
+  <text x="1270" y="872" class="rotuloHalo" text-anchor="middle">notifications/{notifId}</text>
+
+  <!-- ================= PASO 4 ================= -->
+  <path d="M1544 1050 H1013" class="flechaPun" marker-end="url(#flechaGris)"/>
+  <text x="1278" y="992" class="rotuloHalo" text-anchor="middle">4. Lee users</text>
+  <text x="1278" y="1032" class="rotuloHalo" text-anchor="middle">fcmToken · rol · activo</text>
+
+  <!-- ================= PASO 5 ================= -->
+  <path d="M1544 1210 H2075" class="flecha" marker-end="url(#flecha)"/>
+  <text x="1809" y="1152" class="rotuloHalo" text-anchor="middle">5. sendEachForMulticast</text>
+  <text x="1809" y="1192" class="rotuloHalo" text-anchor="middle">título · mensaje · data</text>
+
+  <!-- ================= PASO 6 ================= -->
+  <path d="M2083 1380 H474" class="flecha" marker-end="url(#flecha)"/>
+  <text x="1270" y="1322" class="rotuloHalo" text-anchor="middle">6. Push (segundo plano / cerrada)</text>
+  <text x="1270" y="1362" class="rotuloHalo" text-anchor="middle">FCM → dispositivo</text>
+
+  <!-- ================= PASO 6b ================= -->
+  <path d="M1005 1550 H474" class="flechaPun" marker-end="url(#flechaGris)"/>
+  <text x="735" y="1492" class="rotuloHalo" text-anchor="middle">6b. Escucha de Firestore</text>
+  <text x="735" y="1532" class="rotuloHalo" text-anchor="middle">(primer plano)</text>
+
+  <!-- ================= PASO 7: ALERTA ================= -->
+  <rect x="250" y="1630" width="480" height="190" rx="14" class="nota"/>
+  <text x="274" y="1676" class="notaTxt" font-weight="700">7. Muestra alerta local</text>
+  <text x="274" y="1722" class="notaTxt">(primer plano) o la</text>
+  <text x="274" y="1762" class="notaTxt">notificación del sistema</text>
+  <text x="274" y="1802" class="notaTxt">(segundo plano / cerrada)</text>
+
+  <!-- ================= PASO 8: TOQUE ================= -->
+  <path d="M466 1890 H580 V1965 H474" class="flecha" marker-end="url(#flecha)"/>
+  <text x="604" y="1905" class="rotuloHalo">8. El usuario toca la</text>
+  <text x="604" y="1945" class="rotuloHalo">notificación (detalle / gestión / fallas)</text>
+
+  <!-- ================= PASO 9: LEÍDA ================= -->
+  <path d="M466 2080 H997" class="flecha" marker-end="url(#flecha)"/>
+  <text x="735" y="2022" class="rotuloHalo" text-anchor="middle">9. Marca leída</text>
+  <text x="735" y="2062" class="rotuloHalo" text-anchor="middle">users/{uid}/notificacionesLeidas</text>
+
+  <!-- ================= LEYENDA ================= -->
+  <rect x="236" y="2230" width="2078" height="140" rx="14" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="2"/>
+  <path d="M270 2276 H390" class="flecha" marker-end="url(#flecha)"/>
+  <text x="414" y="2286" class="rotulo">Evento o push</text>
+
+  <path d="M720 2276 H840" class="flechaPun" marker-end="url(#flechaGris)"/>
+  <text x="864" y="2286" class="rotulo">Escucha o lectura</text>
+
+  <rect x="1200" y="2252" width="120" height="58" rx="10" class="nota"/>
+  <text x="1344" y="2290" class="rotulo">Pantalla o aviso del sistema</text>
+
+  <!-- ================= BLOQUES INFERIORES ================= -->
+  <rect x="236" y="2450" width="1000" height="340" rx="16" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="276" y="2512" class="seccion">Eventos y destinatarios</text>
+  <text x="276" y="2572" class="rotulo">Reporte nuevo → buzón administrativo</text>
+  <text x="276" y="2614" class="rotulo">(mantenimiento y superadministrador)</text>
+  <text x="276" y="2666" class="rotulo">Cambio de estado → autor del reporte</text>
+  <text x="276" y="2718" class="rotulo">Falla de la app → superadministrador</text>
+
+  <rect x="1314" y="2450" width="1000" height="340" rx="16" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="1354" y="2512" class="seccion">Estados de la aplicación</text>
+  <text x="1354" y="2572" class="rotulo">Primer plano → alerta local</text>
+  <text x="1354" y="2614" class="rotulo">(flutter_local_notifications)</text>
+  <text x="1354" y="2666" class="rotulo">Segundo plano o cerrada → notificación</text>
+  <text x="1354" y="2718" class="rotulo">del sistema (FCM / APNs)</text>
+
+  <!-- ================= PIE ================= -->
+  <line x1="236" y1="2990" x2="2314" y2="2990" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="236" y="3050" class="sub">Figura 4 · Sistema de notificaciones push — REPCAMPUSOFT · Sprint 2</text>
+</svg>

@@ -233,6 +233,14 @@ y navegó con 800 ms de espera. Con la app en segundo plano,
 
 ## 4.3.3.10. Flujo en pasos para la figura
 
+La **Figura 4** representó el recorrido completo con cuatro carriles (App
+Flutter, Cloud Firestore, Cloud Function y FCM/APNs) y los pasos numerados del
+evento a la marca de lectura.
+
+![Figura 4. Flujo del sistema de notificaciones push](imagenes/figura4-notificaciones.png)
+
+*Figura 4. Flujo del sistema de notificaciones push de REPCAMPUSOFT.*
+
 | # | Paso | Evidencia |
 | :-: | :--- | :--- |
 | 1 | Ocurre un evento: alta de reporte, cambio de estado o falla de la app | `firebase_reporte_repository.dart:55-172` y `:243-469`; `firebase_fallas_app_repository.dart:30-80` |
