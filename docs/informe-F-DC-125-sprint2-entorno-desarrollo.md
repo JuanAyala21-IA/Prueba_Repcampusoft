@@ -207,7 +207,7 @@ aplicación.
 | Sistema | Git 2.55.0 |
 | Remoto | GitHub (`JuanAyala21-IA/Prueba_Repcampusoft`), sin credenciales en la URL |
 | Rama principal | `main` |
-| Número de commits | 45 |
+| Número de commits | 45 hasta el 26 de noviembre de 2026 (el conteo no incluye la incorporación de esta sección) |
 | Rango de fechas | 19 de septiembre de 2026 a 26 de noviembre de 2026 |
 | Integración continua | `.github/workflows/ios-ipa-build.yml` (macOS, Flutter 3.47.3) |
 | Artefactos | APK en `dist/REPCAMPUSOFT-1.0.0.apk` (61,93 MB); IPA sin firma en el artefacto y en la release `ios-ipa-2026-11-26` |
