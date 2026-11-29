@@ -204,8 +204,8 @@ y navegó con 800 ms de espera. Con la app en segundo plano,
   la versión que registra el token. Una instalación nueva no recibe avisos hasta
   ese primer arranque.
 - **Dependencia de Blaze.** La Cloud Function y FCM requieren el plan Blaze y el
-  despliegue de `functions`. Sin la función, la bandeja de Firestore sigue
-  funcionando, pero no hay push.
+  despliegue de `functions`. Sin la función, la bandeja de Firestore conserva su
+  funcionamiento, pero no hay push.
 - **Cuenta desactivada.** La función no verificó `activo` cuando el destino fue
   `uidDestino` (`functions/index.js:33-36`); solo lo hizo para los roles
   (`:41`). Una cuenta bloqueada con token vigente podría recibir el push.
