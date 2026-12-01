@@ -83,3 +83,49 @@ prueba se presenta en el Anexo A [DATO FALTANTE: número definitivo del anexo].
 | CP-I-05 | Reglas de seguridad | Lectura y escritura con las cuentas de cada rol contra las reglas desplegadas y el emulador de Firestore | Las operaciones permitidas se completan y las no autorizadas se rechazan con `PERMISSION_DENIED` | Integración |
 
 *Fuente: Autores.*
+
+## 4.4.3. Corrección de errores y validación de la versión final
+
+Los errores y las dificultades se identificaron por tres vías: las pruebas
+funcionales, las pruebas de integración y los comentarios recogidos en la
+encuesta de percepción. Cada desviación se registró con un identificador, el
+módulo afectado, la descripción del comportamiento observado y la corrección
+aplicada. El equipo reprodujo el caso, corrigió la causa en la capa
+correspondiente (interfaz, repositorio, regla de Firestore o configuración del
+proyecto) y repitió la prueba. Cuando la corrección afectó una regla o un
+repositorio, se añadió o ajustó el caso automatizado correspondiente y se
+ejecutó de nuevo la suite completa con `flutter test`. Cada corrección quedó
+como un commit independiente con mensaje descriptivo, de modo que el historial
+de Git conservó la trazabilidad entre el error, el cambio y la prueba.
+
+**Tabla 6. Errores identificados y correcciones aplicadas**
+
+| ID | Módulo | Descripción del error | Corrección aplicada | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| E-01 | Notificaciones | El identificador de la notificación de un reporte nuevo se armó con el estado (`Pendiente`) en lugar del evento (`creado`), y la regla de Firestore exigía `{reportId}_creado`; la escritura se rechazaba con `PERMISSION_DENIED` | Se fijó el identificador como `{reportId}_creado` y se alinearon los campos `evento` y `estadoNuevo` | Corregido y verificado con pruebas automatizadas |
+| E-02 | Notificaciones | La lectura de `users/{uid}/notificacionesLeidas` exigía `canReadNotif()`, de modo que marcar o borrar una lectura sin haber abierto la notificación producía `PERMISSION_DENIED` | La lectura de la subcolección quedó limitada al propio `uid`; la creación y la actualización conservan `exists()` y `canReadNotif()` | Corregido y verificado con pruebas automatizadas |
+| E-03 | Notificaciones | La bandeja del superadministrador consultaba la subcolección de leídas con un `whereIn` que superaba el límite de 30 valores de Firestore; la excepción no se propagaba y la pantalla quedaba cargada de forma indefinida | La lectura se resolvió en lotes de 30, los errores del flujo se propagaron al estado de la pantalla y la consulta se acotó al mes visible con el índice `destinoRol` + `creadoEn` | Corregido y verificado en dispositivo |
+| E-04 | Notificaciones | El título de la notificación de reporte nuevo se guardó como «Nuevo reporte de dano», sin la tilde, en documentos inmutables ya creados | Se corrigió el texto de origen y se normalizaron los textos heredados al leerlos (`corregirTexto`), sin reescribir los documentos | Corregido |
+| E-05 | Consulta de reportes | El estado vacío de «Tus reportes» incluía un `Expanded` dentro de una columna ya expandida y producía un desbordamiento `RenderFlex` | Se eliminó el `Expanded` anidado del widget de estado vacío | Corregido y verificado con pruebas automatizadas |
+| E-06 | Navegación | El enrutador declaraba `/detalle-reporte` y `/detalle-reporte/:reportId` como rutas independientes, y la primera quedaba con el parámetro en su definición | La ruta base quedó sin parámetro y la variante con `:reportId` se define al registrar la pantalla | Corregido y verificado con pruebas de rutas |
+| E-07 | Navegación | Las pantallas de detalle y de gestión usaban `context.pop()` para volver y, sin pila de navegación, la acción no tenía efecto | Se reemplazó por `context.push` y `maybePop` según el origen de la pantalla | Corregido |
+| E-08 | Evidencias | La carga de la foto del reporte fallaba cuando la URL de descarga de Cloud Storage no respondía en el primer intento | Se añadió una URL de descarga con reintento, almacenamiento en memoria de las imágenes y decodificación al tamaño de pantalla | Corregido y verificado en dispositivo |
+| E-09 | Interfaz | Errores menores agrupados: textos heredados sin tilde o mal escritos en las bandejas, badge de notificaciones con valor estático en los prototipos y textos del perfil administrativo con campos que no correspondían a la especificación | Se aplicó la corrección ortográfica en los textos, el badge se calculó a partir de las notificaciones no leídas y se retiraron el cargo y la dependencia del perfil | Corregido |
+
+*Fuente: Autores.*
+
+La validación de la versión final se hizo por comparación, no por impresión
+general. Para cada requerimiento identificado en el Sprint 1 se revisó su
+evidencia: la prueba automatizada que lo cubre, la verificación manual en
+dispositivo o el documento de Firestore generado. Esa lista de verificación se
+contrastó con los indicadores definidos en la sección 3.6, con el fin de
+establecer la correspondencia entre cada indicador y el medio de comprobación
+empleado [DATO FALTANTE: relación de indicadores de la sección 3.6 y su medio de
+verificación]. La versión validada fue la **1.0.0 (build 1)**, con el APK de
+release generado el 23 de noviembre de 2026 y el IPA sin firma publicado el 26
+de noviembre de 2026. La fecha de cierre de la validación fue [DATO FALTANTE:
+fecha de validación final].
+
+La revisión de la versión final por parte del director del proyecto y de los
+usuarios: [DATO FALTANTE: nombre del director, usuarios participantes y fecha de
+la revisión].
