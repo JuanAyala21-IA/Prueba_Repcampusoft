@@ -133,3 +133,86 @@ avisos por tipo y el push llegó al dispositivo con el mismo título y mensaje.
 (Figura 4. Flujo del sistema de notificaciones push. Fuente: Autores.) La
 captura del aviso en el dispositivo quedó pendiente: [DATO FALTANTE: captura de
 la notificación push recibida en el teléfono].
+
+## 5.2. Resultados de las pruebas de la aplicación
+
+La ejecución siguió el diseño descrito en la sección 4.4.1: una suite
+automatizada con `flutter test` sobre la máquina de desarrollo y recorridos
+manuales de integración en el teléfono V2322 (Android 15) y en el emulador
+`repcampusoft` (Android 14). La corrida final del 1 de diciembre de 2026 ejecutó
+329 casos, con 326 aprobados, ninguno fallido y 3 omitidos, para un porcentaje
+global de aprobación del 99,1 %. Los cinco escenarios de integración
+(CP-I-01 a CP-I-05) no conservaron un registro de resultado en el repositorio:
+[DATO FALTANTE: resultado obtenido en cada escenario de integración].
+
+**Tabla 7. Resultados de las pruebas funcionales y de integración por módulo**
+
+| ID | Módulo | Escenario | Resultado esperado | Resultado obtenido | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| M-01 | Autenticación y registro | Registro, verificación del correo, inicio de sesión con correo y con Google, selección del tipo de acceso, validaciones y mensajes de error | La cuenta se crea, el acceso se concede al rol correcto y cada error muestra su mensaje | 62 de 62 casos aprobados | OK |
+| M-02 | Inicio y dashboards por rol | Presentación del panel del estudiante y del panel administrativo, tarjetas visibles por rol y navegación a cada opción | Cada rol ve sus tarjetas y cada una abre la pantalla correspondiente | 11 de 11 casos aprobados | OK |
+| M-03 | Perfil de usuario | Consulta de los datos del perfil del estudiante y del funcionario, edición y cambio de contraseña | El perfil muestra los datos de la cuenta y la edición conserva los cambios | 6 de 6 casos aprobados | OK |
+| M-04 | Creación de reportes | Formulario adaptativo por tipo de espacio, catálogo de daños, foto obligatoria, compresión, alta del reporte y carga de la imagen | El reporte se guarda con todos sus campos y la foto; sin foto o sin conexión el envío se bloquea | 56 de 56 casos aprobados | OK |
+| M-05 | Consulta de reportes del estudiante | Listado de reportes propios, orden por fecha, detalle, evidencia y línea de tiempo | El listado muestra solo los reportes del autor y el detalle presenta el estado y el historial | 12 de 14 casos aprobados; 2 omitidos por limitación de los `StreamProvider` en prueba unitaria | OK |
+| M-06 | Gestión administrativa de reportes | Búsqueda, chips de estado, filtro por edificio, detalle, toma del reporte y cambio de estado | El panel filtra según el criterio elegido y el cambio de estado respeta la matriz de transiciones | 32 de 33 casos aprobados; 1 omitido por limitación de los `StreamProvider` en prueba unitaria | OK |
+| M-07 | Notificaciones | Bandejas del estudiante y del área, filtros por tipo, selector de mes, marca de lectura, badge y apertura del destino | Cada bandeja muestra los avisos del destinatario y el toque abre la pantalla correspondiente | 31 de 31 casos aprobados | OK |
+| M-08 | Catálogos y usuarios | Consulta y edición de catálogos y gestión de usuarios del superadministrador | Los catálogos reflejan los cambios y la gestión de usuarios respeta los permisos | 32 de 32 casos aprobados | OK |
+| M-09 | Estadísticas y exportación | Cálculo de indicadores por rango de fechas, generación del CSV y descarga del archivo | Los indicadores corresponden al rango y el archivo contiene las columnas definidas | 17 de 17 casos aprobados | OK |
+| M-10 | Fallas de la aplicación | Registro de una falla y consulta del listado por el superadministrador | La falla se guarda y aparece en el listado del rol correspondiente | 16 de 16 casos aprobados | OK |
+| M-11 | Rutas, utilidades y componentes | Guardas de sesión, rutas nombradas, catálogo de espacios, rangos de fechas, estilos de estado y vista previa de imagen | Las rutas respetan el rol y las utilidades devuelven el valor esperado | 51 de 51 casos aprobados | OK |
+
+*Fuente: Autores.*
+
+**Tabla 8. Consolidado de resultados por módulo**
+
+| Módulo | Casos ejecutados | Aprobados | Fallidos | Omitidos | Porcentaje de aprobación |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Autenticación y registro | 62 | 62 | 0 | 0 | 100,0 % |
+| Inicio y dashboards por rol | 11 | 11 | 0 | 0 | 100,0 % |
+| Perfil de usuario | 6 | 6 | 0 | 0 | 100,0 % |
+| Creación de reportes | 56 | 56 | 0 | 0 | 100,0 % |
+| Consulta de reportes del estudiante | 14 | 12 | 0 | 2 | 85,7 % |
+| Gestión administrativa de reportes | 33 | 32 | 0 | 1 | 97,0 % |
+| Notificaciones | 31 | 31 | 0 | 0 | 100,0 % |
+| Catálogos y usuarios | 32 | 32 | 0 | 0 | 100,0 % |
+| Estadísticas y exportación | 17 | 17 | 0 | 0 | 100,0 % |
+| Fallas de la aplicación | 16 | 16 | 0 | 0 | 100,0 % |
+| Rutas, utilidades y componentes | 51 | 51 | 0 | 0 | 100,0 % |
+| **Total** | **329** | **326** | **0** | **3** | **99,1 %** |
+
+*Fuente: Autores.* El porcentaje se calculó sobre los casos ejecutados de cada
+módulo. Los casos omitidos no se contabilizaron como aprobados ni como fallidos.
+
+Nueve de los once módulos alcanzaron el 100 % de aprobación. El mejor desempeño
+se concentró en autenticación y registro, creación de reportes y notificaciones,
+que además reunieron el mayor número de casos y cubrieron los flujos con más
+reglas de negocio. El desempeño más bajo correspondió a la consulta de reportes
+del estudiante (85,7 %) y a la gestión administrativa (97,0 %). En ambos casos
+la causa no fue un fallo del código: los tres casos omitidos corresponden a los
+estados de error de las pantallas, que dependen de un proveedor de estado con
+error y no se renderizan igual en la prueba unitaria. Esa limitación quedó
+documentada en la propia suite y dejó sin verificar el comportamiento visual de
+esos estados, aunque la consulta que los origina sí se cubrió.
+
+Las fallas que aparecieron durante el proceso se registraron y corrigieron según
+lo descrito en la sección 4.4.3 (Tabla 6). La corrida final no presentó fallos,
+pero esa ausencia no equivale a la validación completa del sistema: los cinco
+escenarios de integración carecen de resultado registrado y los tres casos
+omitidos no se ejecutaron. Tampoco se conservó en el repositorio el resultado de
+las pruebas manuales en dispositivo por caso, solo la referencia a su ejecución.
+
+La comparación con los criterios de aceptación de la Tabla 1 de la sección 3.6
+no se pudo completar: [DATO FALTANTE: criterios e indicadores de aceptación de
+la Tabla 1 y el resultado de cada uno]. Sin esa lista no es posible afirmar que
+los indicadores se cumplieron ni identificar cuáles quedaron por debajo del
+umbral. Lo que sí se verificó fue el comportamiento de cada módulo frente a su
+resultado esperado, según la Tabla 7.
+
+El porcentaje de aprobación por módulo se representa en la Figura 16.
+Porcentaje de aprobación por módulo.
+
+**Figura 16. Porcentaje de aprobación por módulo**
+
+![Figura 16. Porcentaje de aprobación por módulo](imagenes/figura16-aprobacion-por-modulo.png)
+
+*Fuente: Autores.*

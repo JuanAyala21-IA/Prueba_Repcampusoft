@@ -45,8 +45,8 @@ arquitectura x86_64). En iOS no se registró un dispositivo físico ni un
 simulador con sesión de pruebas: [DATO FALTANTE]. La ejecución estuvo a cargo de
 los autores del proyecto, [DATO FALTANTE: nombres completos], y se distribuyó a
 lo largo del periodo de desarrollo comprendido entre el 19 de septiembre y el 30
-de noviembre de 2026; la última corrida completa de la suite automática se
-realizó el 30 de noviembre de 2026.
+de noviembre de 2026; la corrida de verificación se realizó el 30 de noviembre
+de 2026 y se repitió el 1 de diciembre de 2026.
 
 De forma complementaria se construyó una suite de pruebas automatizadas con
 `flutter test` y el paquete `flutter_test`. La suite reunió 44 archivos de

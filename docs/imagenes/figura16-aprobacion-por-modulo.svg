@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="1800" viewBox="0 0 2550 1800" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="2550" height="1800" fill="#FFFFFF"/>
+
+  <!-- Encabezado -->
+  <rect x="236" y="96" width="10" height="62" fill="#B8D400"/>
+  <text x="270" y="150" font-size="58" font-weight="800" fill="#111111">Figura 16. Porcentaje de aprobación por módulo</text>
+  <text x="270" y="205" font-size="34" fill="#555555">REPCAMPUSOFT · capítulo 5 · corrida final del 1 de diciembre de 2026 (329 casos)</text>
+  <line x1="236" y1="240" x2="2314" y2="240" stroke="#D1D5DB" stroke-width="2"/>
+
+  <!-- Eje y rejilla -->
+  <g stroke="#E5E7EB" stroke-width="2">
+    <line x1="700" y1="330" x2="700" y2="1540"/>
+    <line x1="1116" y1="330" x2="1116" y2="1540"/>
+    <line x1="1532" y1="330" x2="1532" y2="1540"/>
+    <line x1="1948" y1="330" x2="1948" y2="1540"/>
+    <line x1="2250" y1="330" x2="2250" y2="1540"/>
+  </g>
+  <line x1="700" y1="1540" x2="2250" y2="1540" stroke="#9CA3AF" stroke-width="3"/>
+
+  <!-- Etiquetas del eje -->
+  <g font-size="30" fill="#555555" text-anchor="middle">
+    <text x="700" y="1590">0 %</text>
+    <text x="1116" y="1590">25 %</text>
+    <text x="1532" y="1590">50 %</text>
+    <text x="1948" y="1590">75 %</text>
+    <text x="2250" y="1590">100 %</text>
+  </g>
+
+  <!-- Barras: escala 700 + pct*15.5 px -->
+  <g>
+    <!-- 1 -->
+    <text x="660" y="392" font-size="30" fill="#111111" text-anchor="end">Autenticación y registro</text>
+    <rect x="700" y="356" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="392" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 2 -->
+    <text x="660" y="497" font-size="30" fill="#111111" text-anchor="end">Inicio y dashboards</text>
+    <rect x="700" y="461" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="497" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 3 -->
+    <text x="660" y="602" font-size="30" fill="#111111" text-anchor="end">Perfil de usuario</text>
+    <rect x="700" y="566" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="602" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 4 -->
+    <text x="660" y="707" font-size="30" fill="#111111" text-anchor="end">Creación de reportes</text>
+    <rect x="700" y="671" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="707" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 5 -->
+    <text x="660" y="812" font-size="30" fill="#111111" text-anchor="end">Consulta de reportes</text>
+    <rect x="700" y="776" width="1328" height="52" rx="8" fill="#E07A3F"/>
+    <text x="2052" y="812" font-size="30" font-weight="700" fill="#111111">85,7 %</text>
+    <!-- 6 -->
+    <text x="660" y="917" font-size="30" fill="#111111" text-anchor="end">Gestión administrativa</text>
+    <rect x="700" y="881" width="1504" height="52" rx="8" fill="#E07A3F"/>
+    <text x="2228" y="917" font-size="30" font-weight="700" fill="#111111">97,0 %</text>
+    <!-- 7 -->
+    <text x="660" y="1022" font-size="30" fill="#111111" text-anchor="end">Notificaciones</text>
+    <rect x="700" y="986" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="1022" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 8 -->
+    <text x="660" y="1127" font-size="30" fill="#111111" text-anchor="end">Catálogos y usuarios</text>
+    <rect x="700" y="1091" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="1127" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 9 -->
+    <text x="660" y="1232" font-size="30" fill="#111111" text-anchor="end">Estadísticas y exportación</text>
+    <rect x="700" y="1196" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="1232" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 10 -->
+    <text x="660" y="1337" font-size="30" fill="#111111" text-anchor="end">Fallas de la aplicación</text>
+    <rect x="700" y="1301" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="1337" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+    <!-- 11 -->
+    <text x="660" y="1442" font-size="30" fill="#111111" text-anchor="end">Rutas y utilidades</text>
+    <rect x="700" y="1406" width="1550" height="52" rx="8" fill="#B8D400"/>
+    <text x="2274" y="1442" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
+  </g>
+
+  <!-- Pie -->
+  <rect x="236" y="1636" width="2078" height="86" rx="12" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="2"/>
+  <rect x="266" y="1662" width="26" height="26" rx="6" fill="#B8D400"/>
+  <text x="306" y="1686" font-size="28" fill="#333333">Sin casos omitidos</text>
+  <rect x="600" y="1662" width="26" height="26" rx="6" fill="#E07A3F"/>
+  <text x="640" y="1686" font-size="28" fill="#333333">Con casos omitidos (2 y 1, respectivamente)</text>
+  <text x="1260" y="1686" font-size="28" fill="#333333">Total: 326 de 329 aprobados · 0 fallidos · 3 omitidos</text>
+</svg>
