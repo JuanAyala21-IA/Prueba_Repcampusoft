@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1150" viewBox="0 0 1900 1150" role="img" aria-label="REPCAMPUSOFT — Diagrama de notificaciones">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3F5D7A"/>
+    </marker>
+    <marker id="arrowOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#6B7280" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,6 L6,0 L12,6 L6,12 z" fill="#FFFFFF" stroke="#3F5D7A" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <style>
+    svg { font-family: 'Segoe UI', Arial, sans-serif; background: #FFFFFF; }
+    .title { font-size: 28px; font-weight: 800; fill: #111111; }
+    .subtitle { font-size: 16px; fill: #4B5563; }
+    .label { font-size: 15px; fill: #1F2937; }
+    .small { font-size: 13px; fill: #4B5563; }
+    .head { font-size: 17px; font-weight: 700; fill: #111111; }
+    .stereo { font-size: 13px; font-style: italic; fill: #6B7280; }
+    .box { fill: #FFFFFF; stroke: #3F5D7A; stroke-width: 1.6; }
+    .component { fill: #F3F4F6; stroke: #3F5D7A; stroke-width: 1.6; }
+    .service { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .db { fill: #FFFBEB; stroke: #B45309; stroke-width: 1.6; }
+    .firebase { fill: #FFF7ED; stroke: #B45309; stroke-width: 1.6; }
+    .actor { fill: #FFFFFF; stroke: #111111; stroke-width: 1.6; }
+    .enum { fill: #F9FAFB; stroke: #6B7280; stroke-width: 1.4; }
+    .state { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .final { fill: #3F5D7A; stroke: #3F5D7A; stroke-width: 1.6; }
+    .edge { fill: none; stroke: #3F5D7A; stroke-width: 1.7; }
+    .edgeDashed { fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-dasharray: 7 6; }
+    .lifeline { fill: none; stroke: #9CA3AF; stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .note { fill: #F9FAFB; stroke: #D1D5DB; stroke-width: 1.2; }
+    .sep { stroke: #D1D5DB; stroke-width: 1; }
+  </style>
+  <rect width="1900" height="1150" fill="#FFFFFF"/>
+  <text x="32" y="38" class="title" text-anchor="start">REPCAMPUSOFT — Diagrama de notificaciones</text>
+  <text x="32" y="64" class="subtitle" text-anchor="start">Eventos → Firestore → Cloud Function → FCM/APNs → bandeja</text>
+  <line x1="32" y1="78" x2="1868" y2="78" class="sep"/>
+  <rect x="60" y="130" width="430" height="260" rx="10" class="box"/><text x="275" y="170" class="head" text-anchor="middle">Eventos</text><text x="80" y="200" class="small" text-anchor="start">creado · reporte nuevo</text><text x="250" y="200" class="small" text-anchor="start">destinoRol=administrativo</text><text x="80" y="238" class="small" text-anchor="start">en_revision · En revisión</text><text x="250" y="238" class="small" text-anchor="start">uidDestino=autor</text><text x="80" y="276" class="small" text-anchor="start">en_proceso · En proceso</text><text x="250" y="276" class="small" text-anchor="start">uidDestino=autor</text><text x="80" y="314" class="small" text-anchor="start">solucionado · Solucionado</text><text x="250" y="314" class="small" text-anchor="start">uidDestino=autor</text><text x="80" y="352" class="small" text-anchor="start">falla · Nueva falla de la app</text><text x="250" y="352" class="small" text-anchor="start">destinoRol=superadministrador</text><rect x="570" y="130" width="420" height="260" rx="10" class="service"/><text x="780" y="170" class="head" text-anchor="middle">notifications/{id}</text><text x="590" y="210" class="small" text-anchor="start">tipo reporte|administrativo|sistema</text><text x="590" y="236" class="small" text-anchor="start">titulo · mensaje</text><text x="590" y="262" class="small" text-anchor="start">reportId? · fallaId? · evento?</text><text x="590" y="288" class="small" text-anchor="start">uidDestino XOR destinoRol</text><text x="590" y="314" class="small" text-anchor="start">autorUid · creadoEn</text><text x="590" y="340" class="small" text-anchor="start">update/delete = false</text><rect x="1070" y="130" width="430" height="260" rx="10" class="firebase"/><text x="1285" y="170" class="head" text-anchor="middle">enviarPushNotificacion</text><text x="1090" y="210" class="small" text-anchor="start">onDocumentCreated · Node 22</text><text x="1090" y="236" class="small" text-anchor="start">región us-central1</text><text x="1090" y="262" class="small" text-anchor="start">rolesDelDestino(administrativo)</text><text x="1090" y="288" class="small" text-anchor="start">administrativo+mantenimiento+superadministrador</text><text x="1090" y="314" class="small" text-anchor="start">sendEachForMulticast</text><text x="1090" y="340" class="small" text-anchor="start">canal notificaciones_repcampusoft</text><rect x="1580" y="130" width="260" height="260" rx="10" class="service"/><text x="1710" y="170" class="head" text-anchor="middle">Dispositivo</text><text x="1600" y="210" class="small" text-anchor="start">FCM Android</text><text x="1600" y="236" class="small" text-anchor="start">APNs iOS</text><text x="1600" y="262" class="small" text-anchor="start">1º plano: local</text><text x="1600" y="288" class="small" text-anchor="start">2º plano/cerrada: sistema</text><text x="1600" y="314" class="small" text-anchor="start">abre detalle/gestión/fallas</text><text x="1600" y="340" class="small" text-anchor="start">token FCM en users</text><path d="M490,260 L570,260" class="edge" marker-end="url(#arrow)"/><path d="M990,260 L1070,260" class="edge" marker-end="url(#arrow)"/><path d="M1500,260 L1580,260" class="edge" marker-end="url(#arrow)"/><rect x="60" y="480" width="860" height="300" rx="10" class="box"/><text x="490" y="520" class="head" text-anchor="middle">Bandeja in-app</text><text x="90" y="570" class="label" text-anchor="start">Estudiante: uidDestino == uid</text><text x="90" y="602" class="label" text-anchor="start">Mantenimiento/Administrativo: destinoRol=administrativo · tipo=reporte</text><text x="90" y="634" class="label" text-anchor="start">Superadministrador: administrativo + superadministrador · reporte + sistema</text><text x="90" y="666" class="small" text-anchor="start">No recibe administrativo para administrativo sin emisor app</text><text x="90" y="698" class="small" text-anchor="start">Mes actual + anteriores · month selector</text><text x="90" y="730" class="small" text-anchor="start">leída en users/{uid}/notificacionesLeidas/{notifId}</text><rect x="1000" y="480" width="840" height="300" rx="10" class="note"/><text x="1030" y="520" class="head" text-anchor="start">Quién recibe</text><text x="1030" y="570" class="label" text-anchor="start">persona: cambios de estado de sus reportes</text><text x="1030" y="616" class="label" text-anchor="start">administrativo: reportes nuevos por push · reglas · sin bandeja UI admin</text><text x="1030" y="662" class="label" text-anchor="start">mantenimiento: reportes nuevos · bandeja administrativo</text><text x="1030" y="708" class="label" text-anchor="start">superadministrador: reportes nuevos · fallas app · bandeja administrativo+superadministrador</text><text x="1030" y="760" class="small" text-anchor="start">No hay notificación al tomar reporte · no hay usuario/catálogo/perfil notifications.</text><rect x="60" y="840" width="1780" height="170" rx="10" class="note"/><text x="80" y="878" class="head" text-anchor="start">Reglas</text><text x="80" y="910" class="label" text-anchor="start">canReadNotif: uidDestino == auth.uid OR (canManageReports &amp;&amp; destinoRol=administrativo) OR (isSuperadministrador &amp;&amp; destinoRol in [administrativo,superadministrador])</text><text x="80" y="942" class="label" text-anchor="start">notificacionesLeidas propia · canReadNotif · no delete</text><text x="80" y="974" class="label" text-anchor="start">Limpieza de tokens FCM inválidos en Cloud Function; token se borra al cerrar sesión.</text>
+</svg>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="980" viewBox="0 0 1800 980" role="img" aria-label="REPCAMPUSOFT — Secuencia: crear reporte">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3F5D7A"/>
+    </marker>
+    <marker id="arrowOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#6B7280" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,6 L6,0 L12,6 L6,12 z" fill="#FFFFFF" stroke="#3F5D7A" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <style>
+    svg { font-family: 'Segoe UI', Arial, sans-serif; background: #FFFFFF; }
+    .title { font-size: 28px; font-weight: 800; fill: #111111; }
+    .subtitle { font-size: 16px; fill: #4B5563; }
+    .label { font-size: 15px; fill: #1F2937; }
+    .small { font-size: 13px; fill: #4B5563; }
+    .head { font-size: 17px; font-weight: 700; fill: #111111; }
+    .stereo { font-size: 13px; font-style: italic; fill: #6B7280; }
+    .box { fill: #FFFFFF; stroke: #3F5D7A; stroke-width: 1.6; }
+    .component { fill: #F3F4F6; stroke: #3F5D7A; stroke-width: 1.6; }
+    .service { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .db { fill: #FFFBEB; stroke: #B45309; stroke-width: 1.6; }
+    .firebase { fill: #FFF7ED; stroke: #B45309; stroke-width: 1.6; }
+    .actor { fill: #FFFFFF; stroke: #111111; stroke-width: 1.6; }
+    .enum { fill: #F9FAFB; stroke: #6B7280; stroke-width: 1.4; }
+    .state { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .final { fill: #3F5D7A; stroke: #3F5D7A; stroke-width: 1.6; }
+    .edge { fill: none; stroke: #3F5D7A; stroke-width: 1.7; }
+    .edgeDashed { fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-dasharray: 7 6; }
+    .lifeline { fill: none; stroke: #9CA3AF; stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .note { fill: #F9FAFB; stroke: #D1D5DB; stroke-width: 1.2; }
+    .sep { stroke: #D1D5DB; stroke-width: 1; }
+  </style>
+  <rect width="1800" height="980" fill="#FFFFFF"/>
+  <text x="32" y="38" class="title" text-anchor="start">REPCAMPUSOFT — Secuencia: crear reporte</text>
+  <text x="32" y="64" class="subtitle" text-anchor="start">Secuencia UML</text>
+  <line x1="32" y1="78" x2="1768" y2="78" class="sep"/>
+  <rect x="52" y="84" width="221.71428571428572" height="42" rx="8" class="service"/><text x="162.85714285714286" y="110" class="small" text-anchor="middle">Estudiante / Administrativo</text><path d="M162.85714285714286,130 L162.85714285714286,920" class="lifeline"/><rect x="297.71428571428567" y="84" width="221.71428571428572" height="42" rx="8" class="service"/><text x="408.57142857142856" y="110" class="small" text-anchor="middle">ReportDamageScreen</text><path d="M408.57142857142856,130 L408.57142857142856,920" class="lifeline"/><rect x="543.4285714285714" y="84" width="221.71428571428572" height="42" rx="8" class="service"/><text x="654.2857142857143" y="110" class="small" text-anchor="middle">Conectividad</text><path d="M654.2857142857143,130 L654.2857142857143,920" class="lifeline"/><rect x="789.1428571428571" y="84" width="221.71428571428572" height="42" rx="8" class="service"/><text x="900" y="110" class="small" text-anchor="middle">Firebase Storage</text><path d="M900,130 L900,920" class="lifeline"/><rect x="1034.857142857143" y="84" width="221.71428571428572" height="42" rx="8" class="service"/><text x="1145.7142857142858" y="110" class="small" text-anchor="middle">Firestore</text><path d="M1145.7142857142858,130 L1145.7142857142858,920" class="lifeline"/><rect x="1280.5714285714287" y="84" width="221.71428571428572" height="42" rx="8" class="service"/><text x="1391.4285714285716" y="110" class="small" text-anchor="middle">enviarPushNotificacion</text><path d="M1391.4285714285716,130 L1391.4285714285716,920" class="lifeline"/><rect x="1526.2857142857142" y="84" width="221.71428571428572" height="42" rx="8" class="service"/><text x="1637.142857142857" y="110" class="small" text-anchor="middle">FCM / APNs</text><path d="M1637.142857142857,130 L1637.142857142857,920" class="lifeline"/><path d="M162.85714285714286,180 L408.57142857142856,180" class="edge" marker-end="url(#arrow)"/><text x="285.7142857142857" y="172" class="small" text-anchor="middle">completa formulario + foto obligatoria</text><path d="M408.57142857142856,242 L654.2857142857143,242" class="edge" marker-end="url(#arrow)"/><text x="531.4285714285714" y="234" class="small" text-anchor="middle">verifica conexión</text><text x="531.4285714285714" y="260" class="small" text-anchor="middle">bloquea si no hay internet</text><path d="M408.57142857142856,304 L900,304" class="edge" marker-end="url(#arrow)"/><text x="654.2857142857142" y="296" class="small" text-anchor="middle">sube foto.jpg</text><text x="654.2857142857142" y="322" class="small" text-anchor="middle">&lt;2 MB · image/*</text><path d="M900,366 L408.57142857142856,366" class="edgeDashed" marker-end="url(#arrow)"/><text x="654.2857142857142" y="358" class="small" text-anchor="middle">storagePath + downloadUrl</text><path d="M408.57142857142856,428 L1145.7142857142858,428" class="edge" marker-end="url(#arrow)"/><text x="777.1428571428571" y="420" class="small" text-anchor="middle">WriteBatch atómico</text><text x="777.1428571428571" y="446" class="small" text-anchor="middle">reports + historial _inicial + media/foto + notifications _creado</text><path d="M1145.7142857142858,490 L408.57142857142856,490" class="edgeDashed" marker-end="url(#arrow)"/><text x="777.1428571428571" y="482" class="small" text-anchor="middle">reportId · Reporte enviado</text><path d="M1145.7142857142858,552 L1391.4285714285716,552" class="edge" marker-end="url(#arrow)"/><text x="1268.5714285714287" y="544" class="small" text-anchor="middle">onDocumentCreated</text><text x="1268.5714285714287" y="570" class="small" text-anchor="middle">notifications/{notifId}</text><path d="M1391.4285714285716,614 L1637.142857142857,614" class="edge" marker-end="url(#arrow)"/><text x="1514.2857142857142" y="606" class="small" text-anchor="middle">sendEachForMulticast</text><text x="1514.2857142857142" y="632" class="small" text-anchor="middle">uidDestino/destinoRol · fcmToken</text><path d="M1637.142857142857,676 L162.85714285714286,676" class="edgeDashed" marker-end="url(#arrow)"/><text x="900" y="668" class="small" text-anchor="middle">notificación del sistema</text><rect x="40" y="850" width="1720" height="60" rx="10" class="note"/><text x="56" y="882" class="small" text-anchor="start">Las reglas Firestore exigen uid==auth.uid, correoAutor==token.email, estado==Pendiente, tieneFoto y existsAfter(media/foto). El batch es atómico.</text>
+</svg>

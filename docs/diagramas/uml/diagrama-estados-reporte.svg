@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="0 0 1500 820" role="img" aria-label="REPCAMPUSOFT — Diagrama de estados del reporte">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3F5D7A"/>
+    </marker>
+    <marker id="arrowOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#6B7280" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,6 L6,0 L12,6 L6,12 z" fill="#FFFFFF" stroke="#3F5D7A" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <style>
+    svg { font-family: 'Segoe UI', Arial, sans-serif; background: #FFFFFF; }
+    .title { font-size: 28px; font-weight: 800; fill: #111111; }
+    .subtitle { font-size: 16px; fill: #4B5563; }
+    .label { font-size: 15px; fill: #1F2937; }
+    .small { font-size: 13px; fill: #4B5563; }
+    .head { font-size: 17px; font-weight: 700; fill: #111111; }
+    .stereo { font-size: 13px; font-style: italic; fill: #6B7280; }
+    .box { fill: #FFFFFF; stroke: #3F5D7A; stroke-width: 1.6; }
+    .component { fill: #F3F4F6; stroke: #3F5D7A; stroke-width: 1.6; }
+    .service { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .db { fill: #FFFBEB; stroke: #B45309; stroke-width: 1.6; }
+    .firebase { fill: #FFF7ED; stroke: #B45309; stroke-width: 1.6; }
+    .actor { fill: #FFFFFF; stroke: #111111; stroke-width: 1.6; }
+    .enum { fill: #F9FAFB; stroke: #6B7280; stroke-width: 1.4; }
+    .state { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .final { fill: #3F5D7A; stroke: #3F5D7A; stroke-width: 1.6; }
+    .edge { fill: none; stroke: #3F5D7A; stroke-width: 1.7; }
+    .edgeDashed { fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-dasharray: 7 6; }
+    .lifeline { fill: none; stroke: #9CA3AF; stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .note { fill: #F9FAFB; stroke: #D1D5DB; stroke-width: 1.2; }
+    .sep { stroke: #D1D5DB; stroke-width: 1; }
+  </style>
+  <rect width="1500" height="820" fill="#FFFFFF"/>
+  <text x="32" y="38" class="title" text-anchor="start">REPCAMPUSOFT — Diagrama de estados del reporte</text>
+  <text x="32" y="64" class="subtitle" text-anchor="start">Matriz transicionesPermitidas + firestore.rules</text>
+  <line x1="32" y1="78" x2="1468" y2="78" class="sep"/>
+  <circle cx="60" cy="330" r="14" fill="#111111"/><rect x="90" y="260" width="240" height="140" rx="10" class="state"/><text x="210" y="320" class="head" text-anchor="middle">Pendiente</text><text x="210" y="348" class="small" text-anchor="middle">estado inicial</text><rect x="460" y="260" width="240" height="140" rx="10" class="state"/><text x="580" y="320" class="head" text-anchor="middle">En revisión</text><text x="580" y="348" class="small" text-anchor="middle">Firestore: En revision</text><rect x="830" y="260" width="240" height="140" rx="10" class="state"/><text x="950" y="320" class="head" text-anchor="middle">En proceso</text><text x="950" y="348" class="small" text-anchor="middle">reparación solicitada</text><rect x="1200" y="260" width="240" height="140" rx="10" class="state"/><text x="1320" y="320" class="head" text-anchor="middle">Solucionado</text><text x="1320" y="348" class="small" text-anchor="middle">final · evidencia</text><path d="M74,330 L90,330" class="edge" marker-end="url(#arrow)"/><path d="M330,330 L460,330" class="edge" marker-end="url(#arrow)"/><text x="395" y="310" class="small" text-anchor="middle">En revisión</text><path d="M700,330 L830,330" class="edge" marker-end="url(#arrow)"/><text x="765" y="310" class="small" text-anchor="middle">En proceso</text><path d="M1070,330 L1200,330" class="edge" marker-end="url(#arrow)"/><text x="1135" y="300" class="small" text-anchor="middle">Solucionado</text><text x="1135" y="320" class="small" text-anchor="middle">+ foto obligatoria</text><rect x="430" y="560" width="640" height="130" rx="10" class="note"/><text x="450" y="596" class="label" text-anchor="start">No hay retroceso, saltos ni reapertura.</text><text x="450" y="624" class="small" text-anchor="start">Pendiente→Pendiente solo es historial inicial, no transición de estado.</text><text x="450" y="652" class="small" text-anchor="start">Tomar reporte no cambia el estado; Solucionado es final.</text><rect x="90" y="560" width="300" height="130" rx="10" class="note"/><text x="108" y="596" class="small" text-anchor="start">Observación opcional</text><text x="108" y="622" class="small" text-anchor="start">observacionAdmin</text><text x="108" y="648" class="small" text-anchor="start">historial.observacion</text><rect x="1110" y="560" width="300" height="130" rx="10" class="note"/><text x="1128" y="596" class="small" text-anchor="start">media/solucion</text><text x="1128" y="622" class="small" text-anchor="start">tieneEvidenciaSolucion</text><text x="1128" y="648" class="small" text-anchor="start">encargado registrado</text>
+</svg>

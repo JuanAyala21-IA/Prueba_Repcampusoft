@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" role="img" aria-label="REPCAMPUSOFT — Diagrama de despliegue">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3F5D7A"/>
+    </marker>
+    <marker id="arrowOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#6B7280" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,6 L6,0 L12,6 L6,12 z" fill="#FFFFFF" stroke="#3F5D7A" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <style>
+    svg { font-family: 'Segoe UI', Arial, sans-serif; background: #FFFFFF; }
+    .title { font-size: 28px; font-weight: 800; fill: #111111; }
+    .subtitle { font-size: 16px; fill: #4B5563; }
+    .label { font-size: 15px; fill: #1F2937; }
+    .small { font-size: 13px; fill: #4B5563; }
+    .head { font-size: 17px; font-weight: 700; fill: #111111; }
+    .stereo { font-size: 13px; font-style: italic; fill: #6B7280; }
+    .box { fill: #FFFFFF; stroke: #3F5D7A; stroke-width: 1.6; }
+    .component { fill: #F3F4F6; stroke: #3F5D7A; stroke-width: 1.6; }
+    .service { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .db { fill: #FFFBEB; stroke: #B45309; stroke-width: 1.6; }
+    .firebase { fill: #FFF7ED; stroke: #B45309; stroke-width: 1.6; }
+    .actor { fill: #FFFFFF; stroke: #111111; stroke-width: 1.6; }
+    .enum { fill: #F9FAFB; stroke: #6B7280; stroke-width: 1.4; }
+    .state { fill: #EDF2F7; stroke: #3F5D7A; stroke-width: 1.6; }
+    .final { fill: #3F5D7A; stroke: #3F5D7A; stroke-width: 1.6; }
+    .edge { fill: none; stroke: #3F5D7A; stroke-width: 1.7; }
+    .edgeDashed { fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-dasharray: 7 6; }
+    .lifeline { fill: none; stroke: #9CA3AF; stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .note { fill: #F9FAFB; stroke: #D1D5DB; stroke-width: 1.2; }
+    .sep { stroke: #D1D5DB; stroke-width: 1; }
+  </style>
+  <rect width="1800" height="1000" fill="#FFFFFF"/>
+  <text x="32" y="38" class="title" text-anchor="start">REPCAMPUSOFT — Diagrama de despliegue</text>
+  <text x="32" y="64" class="subtitle" text-anchor="start">Mobile · Firebase · CI</text>
+  <line x1="32" y1="78" x2="1768" y2="78" class="sep"/>
+  <rect x="60" y="140" width="460" height="200" rx="10" class="actor"/><text x="290" y="185" class="head" text-anchor="middle">Clientes</text><text x="290" y="220" class="small" text-anchor="middle">Android 7.0+ (API 24)</text><text x="290" y="246" class="small" text-anchor="middle">iOS 15.0+</text><text x="290" y="272" class="small" text-anchor="middle">no web</text><rect x="620" y="140" width="520" height="200" rx="10" class="component"/><text x="880" y="185" class="head" text-anchor="middle">REPCAMPUSOFT</text><text x="880" y="220" class="small" text-anchor="middle">Flutter 1.0.0+1</text><text x="880" y="246" class="small" text-anchor="middle">applicationId/bundle co.edu.uts.repcampusoft</text><text x="880" y="272" class="small" text-anchor="middle">Flutter 3.47.3 · Dart 3.13.3</text><rect x="1220" y="140" width="500" height="200" rx="10" class="firebase"/><text x="1470" y="185" class="head" text-anchor="middle">Firebase repcampusoft</text><text x="1470" y="220" class="small" text-anchor="middle">Authentication · Firestore · Storage</text><text x="1470" y="246" class="small" text-anchor="middle">Cloud Messaging</text><text x="1470" y="272" class="small" text-anchor="middle">firestore.rules · storage.rules</text><path d="M520,240 L620,240" class="edge" marker-end="url(#arrow)"/><path d="M1140,240 L1220,240" class="edge" marker-end="url(#arrow)"/><rect x="90" y="460" width="300" height="120" rx="10" class="service"/><text x="240" y="502" class="head" text-anchor="middle">Firebase Authentication</text><text x="240" y="532" class="small" text-anchor="middle">correo/contraseña · Google</text><path d="M880,340 L880,430 L240,430 L240,460" class="edgeDashed"/><rect x="420" y="460" width="300" height="120" rx="10" class="service"/><text x="570" y="502" class="head" text-anchor="middle">Cloud Firestore</text><text x="570" y="532" class="small" text-anchor="middle">users/reports/notifications/...</text><path d="M880,340 L880,430 L570,430 L570,460" class="edgeDashed"/><rect x="750" y="460" width="300" height="120" rx="10" class="service"/><text x="900" y="502" class="head" text-anchor="middle">Firebase Storage</text><text x="900" y="532" class="small" text-anchor="middle">reports/{uid}/{id}/foto.jpg|solucion.jpg</text><path d="M880,340 L880,430 L900,430 L900,460" class="edgeDashed"/><rect x="1080" y="460" width="300" height="120" rx="10" class="service"/><text x="1230" y="502" class="head" text-anchor="middle">Cloud Functions</text><text x="1230" y="532" class="small" text-anchor="middle">Node 22 · us-central1 · enviarPushNotificacion</text><path d="M880,340 L880,430 L1230,430 L1230,460" class="edgeDashed"/><rect x="1410" y="460" width="300" height="120" rx="10" class="service"/><text x="1560" y="502" class="head" text-anchor="middle">FCM / APNs</text><text x="1560" y="532" class="small" text-anchor="middle">Android · iOS</text><path d="M880,340 L880,430 L1560,430 L1560,460" class="edgeDashed"/><rect x="60" y="660" width="520" height="220" rx="10" class="note"/><text x="90" y="700" class="head" text-anchor="start">CI / artefactos</text><text x="90" y="740" class="label" text-anchor="start">.github/workflows/ios-ipa-build.yml</text><text x="90" y="774" class="small" text-anchor="start">GitHub Actions · Flutter 3.47.3 · no codesign</text><text x="90" y="808" class="label" text-anchor="start">codemagic.yaml · workflow ios-unsigned</text><text x="90" y="842" class="small" text-anchor="start">mac_mini_m2 · CocoaPods · SPM off</text><text x="90" y="876" class="label" text-anchor="start">REPCAMPUSOFT-unsigned.ipa</text><rect x="620" y="660" width="520" height="220" rx="10" class="note"/><text x="650" y="700" class="head" text-anchor="start">No consta</text><text x="650" y="740" class="label" text-anchor="start">Plan Firebase Spark/Blaze</text><text x="650" y="774" class="small" text-anchor="start">Deploy real de rules/functions</text><text x="650" y="808" class="label" text-anchor="start">APNs .p8 · key id · team id</text><text x="650" y="842" class="small" text-anchor="start">Firma iOS / provisioning</text><text x="650" y="876" class="label" text-anchor="start">Workflow Android CI</text><rect x="1180" y="660" width="560" height="220" rx="10" class="note"/><text x="1210" y="700" class="head" text-anchor="start">Seguridad</text><text x="1210" y="740" class="label" text-anchor="start">No subir google-services / GoogleService-Info extra</text><text x="1210" y="774" class="small" text-anchor="start">No subir .p8/.p12/.mobileprovision/firebase-adminsdk</text><text x="1210" y="808" class="label" text-anchor="start">No subir .env · no datos personales</text><text x="1210" y="842" class="small" text-anchor="start">firestore.rules + storage.rules obligatorios</text><text x="1210" y="876" class="label" text-anchor="start">Release Android firmado debug key</text>
+</svg>
