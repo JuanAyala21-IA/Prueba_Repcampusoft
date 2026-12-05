@@ -1,16 +1,37 @@
 name: iOS-ipa-build
 
-# Se ejecuta a mano desde la pestaña Actions o al empujar una etiqueta
-# "ios-ipa-*". Las etiquetas, además del artefacto, dejan el IPA publicado
-# en una release descargable sin iniciar sesión.
+# Compila el IPA sin firma y lo deja descargable:
+#
+# - Al subir a main cambios de la app (lib, ios, assets o pubspec) o al
+#   ejecutarlo a mano desde la pestaña Actions, actualiza la release fija
+#   "ios-latest". Su enlace no cambia y siempre descarga la última versión:
+#   https://github.com/<usuario>/<repo>/releases/download/ios-latest/REPCAMPUSOFT-unsigned.ipa
+# - Al empujar una etiqueta "ios-ipa-*", además crea una release propia con
+#   ese nombre, para conservar versiones puntuales.
+#
+# En cada ejecución el IPA también queda como artefacto durante 30 días.
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+    paths:
+      - 'lib/**'
+      - 'ios/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ios-ipa-build.yml'
     tags:
       - 'ios-ipa-*'
 
 permissions:
   contents: write
+
+# Si se suben varios cambios seguidos, solo termina la última compilación.
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-ios:
@@ -45,6 +66,7 @@ jobs:
         run: flutter build ios --release --no-codesign
 
       - name: Empaquetar IPA sin firma
+        id: ipa
         working-directory: build/ios/iphoneos
         run: |
           rm -rf Payload REPCAMPUSOFT-unsigned.ipa
@@ -54,6 +76,10 @@ jobs:
           shasum -a 256 REPCAMPUSOFT-unsigned.ipa > REPCAMPUSOFT-unsigned.ipa.sha256
           ls -lh REPCAMPUSOFT-unsigned.ipa
           cat REPCAMPUSOFT-unsigned.ipa.sha256
+          echo "version=$(grep '^version:' "$GITHUB_WORKSPACE/pubspec.yaml" | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "fecha=$(TZ=America/Bogota date '+%Y-%m-%d %H:%M')" >> "$GITHUB_OUTPUT"
+          echo "tamano=$(du -h REPCAMPUSOFT-unsigned.ipa | cut -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Publicar IPA como artefacto
         uses: actions/upload-artifact@v4
@@ -65,18 +91,55 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publicar IPA en la release (solo etiquetas)
+      # Reemplaza la release "ios-latest" (y mueve su etiqueta al commit
+      # compilado) para que el enlace fijo descargue siempre el último IPA.
+      - name: Actualizar la release ios-latest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ipa.outputs.version }}
+          COMMIT: ${{ steps.ipa.outputs.commit }}
+          FECHA: ${{ steps.ipa.outputs.fecha }}
+          TAMANO: ${{ steps.ipa.outputs.tamano }}
+        run: |
+          gh release delete ios-latest --cleanup-tag --yes || true
+          cat > notas.md <<EOF
+          Última versión del IPA **sin firma** de REPCAMPUSOFT.
+
+          | Dato | Valor |
+          |---|---|
+          | Versión | ${VERSION} |
+          | Commit | \`${COMMIT}\` |
+          | Compilado | ${FECHA} (hora de Colombia) |
+          | Tamaño | ${TAMANO} |
+
+          Enlace fijo de descarga (siempre apunta a la última versión):
+          https://github.com/${GITHUB_REPOSITORY}/releases/download/ios-latest/REPCAMPUSOFT-unsigned.ipa
+
+          No se instala directamente en un iPhone: hay que firmarlo, por
+          ejemplo con iLoader y una cuenta de Apple, o con un Mac y Xcode.
+          EOF
+          gh release create ios-latest \
+            --target "$GITHUB_SHA" \
+            --title "REPCAMPUSOFT iOS ${VERSION} (última versión · ${COMMIT})" \
+            --notes-file notas.md \
+            --latest \
+            build/ios/iphoneos/REPCAMPUSOFT-unsigned.ipa \
+            build/ios/iphoneos/REPCAMPUSOFT-unsigned.ipa.sha256
+
+      - name: Publicar IPA en la release de la etiqueta
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           name: REPCAMPUSOFT ${{ github.ref_name }}
           prerelease: true
+          make_latest: false
           files: |
             build/ios/iphoneos/REPCAMPUSOFT-unsigned.ipa
             build/ios/iphoneos/REPCAMPUSOFT-unsigned.ipa.sha256
           body: |
             IPA **sin firma** generado por GitHub Actions con el código de la
-            etiqueta `${{ github.ref_name }}`.
+            etiqueta `${{ github.ref_name }}` (commit `${{ steps.ipa.outputs.commit }}`).
 
             No se instala directamente en un iPhone: requiere firma con un
             certificado de Apple (Ad Hoc o desarrollo) o un Mac con Xcode.
