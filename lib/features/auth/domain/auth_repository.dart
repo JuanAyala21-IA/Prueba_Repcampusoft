@@ -35,6 +35,11 @@ abstract class AuthRepository {
 
   Future<Usuario?> obtenerPerfil(String uid);
 
+  /// Observa `users/{uid}` en tiempo real. El gate de sesión lo usa para
+  /// aplicar al instante un cambio de rol o una deshabilitación hecha por el
+  /// superadministrador.
+  Stream<Usuario?> watchPerfil(String uid);
+
   /// Crea `users/{uid}` para el autorregistro público. La regla de Firestore
   /// solo permite `persona` (o `superadministrador` si el correo está en la
   /// lista blanca manual `super_admins_permitidos`). Los demás roles los crea

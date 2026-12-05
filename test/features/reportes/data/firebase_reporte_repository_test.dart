@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
@@ -115,6 +116,8 @@ void main() {
         final notifData = notifDoc.data()!;
         expect(notifData['tipo'], 'reporte');
         expect(notifData['titulo'], 'Nuevo reporte de daño');
+        expect(notifData['mensaje'], startsWith('Se reportó «'));
+        expect(notifData['mensaje'], isNot(contains('tu reporte')));
         expect(notifData['reportId'], reportId);
         expect(notifData['evento'], 'creado');
         expect(notifData['estadoNuevo'], 'Pendiente');
@@ -612,7 +615,7 @@ void main() {
       expect(notifDoc.exists, isTrue);
       final notifData = notifDoc.data()!;
       expect(notifData['tipo'], 'reporte');
-      expect(notifData['titulo'], 'Reporte en revisión');
+      expect(notifData['titulo'], 'Tu reporte está en revisión');
       expect(notifData['reportId'], reportId);
       expect(notifData['evento'], 'en_revision');
       expect(notifData['estadoNuevo'], 'En revision');
@@ -757,6 +760,33 @@ void main() {
         expect(media.data()!['base64'], isNull);
         expect(media.data()!['tamanoBytes'], 5);
         expect(media.data()!['mimeType'], 'image/jpeg');
+      },
+    );
+
+    test(
+      'Reintento sobre un reporte ya solucionado: no vuelve a subir ni borra '
+      'la evidencia real',
+      () async {
+        const reportId = 'test-report-ya-solucionado';
+        await crearReporteInicial(
+          reportId: reportId,
+          estadoInicial: 'Solucionado',
+          uidAutor: 'autor-uid',
+        );
+        const String ruta = 'reports/$reportId/solucion.jpg';
+        final Uint8List evidenciaReal = Uint8List.fromList(<int>[1, 2, 3]);
+        almacenamientoFake.objetos[ruta] = evidenciaReal;
+        final int subidasPrevias = almacenamientoFake.subidas.length;
+
+        final result = await repository.cambiarEstado(
+          reportId: reportId,
+          estadoNuevo: 'Solucionado',
+          evidenciaBase64: 'aGVsbG8=',
+        );
+
+        expect(result, isA<Success<void>>());
+        expect(almacenamientoFake.subidas.length, subidasPrevias);
+        expect(almacenamientoFake.objetos[ruta], evidenciaReal);
       },
     );
   });

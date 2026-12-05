@@ -96,7 +96,7 @@ class AboutScreen extends StatelessWidget {
                   const SizedBox(height: 24),
                   const Center(
                     child: Text(
-                      'UTS - Universitaria Tecnologia de Santander',
+                      'UTS - Unidades Tecnológicas de Santander',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white,

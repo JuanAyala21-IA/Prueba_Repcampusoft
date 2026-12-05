@@ -394,6 +394,96 @@ void main() {
 
       expect(find.byTooltip('Deshabilitar cuenta'), findsNothing);
       expect(find.byTooltip('Reactivar cuenta'), findsNothing);
+      expect(find.byTooltip('Cambiar rol'), findsNothing);
+    });
+
+    testWidgets('cambia el rol de estudiante a mantenimiento', (tester) async {
+      final usuario = _usuario(
+        uid: 'est',
+        nombre: 'Ana Estudiante',
+        rol: RolEnum.persona,
+      );
+      final repo = FakeUsuarioRepository(usuarios: [usuario]);
+
+      await tester.pumpWidget(crearApp(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Cambiar rol'));
+      await tester.pumpAndSettle();
+
+      // Sin elegir otro rol, el botón Guardar rol está deshabilitado.
+      final guardar = find.widgetWithText(TextButton, 'Guardar rol');
+      expect(tester.widget<TextButton>(guardar).onPressed, isNull);
+
+      await tester.tap(find.byKey(const ValueKey('opcion-rol-mantenimiento')));
+      await tester.pumpAndSettle();
+      await tester.tap(guardar);
+      await tester.pumpAndSettle();
+
+      expect(repo.cambiosRol, hasLength(1));
+      expect(repo.cambiosRol.single.$1.uid, 'est');
+      expect(repo.cambiosRol.single.$2, RolEnum.mantenimiento);
+      expect(
+        find.text('Rol de Ana Estudiante actualizado a Mantenimiento.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('al quitar mantenimiento avisa y reporta los liberados', (
+      tester,
+    ) async {
+      final usuario = _usuario(
+        uid: 'mant',
+        nombre: 'Luis Mantenimiento',
+        rol: RolEnum.mantenimiento,
+      );
+      final repo = FakeUsuarioRepository(
+        usuarios: [usuario],
+        resultadoCambioRol: const Success<int>(2),
+      );
+
+      await tester.pumpWidget(crearApp(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Cambiar rol'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('opcion-rol-persona')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('quedarán sin asignar'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Guardar rol'));
+      await tester.pumpAndSettle();
+
+      expect(repo.cambiosRol.single.$2, RolEnum.persona);
+      expect(
+        find.text(
+          'Rol de Luis Mantenimiento actualizado a Estudiante. '
+          'Se liberaron 2 reportes asignados.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('si el cambio de rol falla muestra el mensaje', (tester) async {
+      final repo = FakeUsuarioRepository(
+        usuarios: [
+          _usuario(uid: 'adm', nombre: 'Eva', rol: RolEnum.administrativo),
+        ],
+        resultadoCambioRol: const Failure<int>('Sin permiso.'),
+      );
+
+      await tester.pumpWidget(crearApp(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Cambiar rol'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('opcion-rol-persona')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Guardar rol'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sin permiso.'), findsOneWidget);
     });
   });
 }

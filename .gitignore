@@ -63,3 +63,6 @@ functions/*.log
 
 # Salidas locales de compilación Android (regenerables con flutter build)
 /android/build/
+
+# Configuración local de Claude Code (permisos personales)
+.claude/settings.local.json

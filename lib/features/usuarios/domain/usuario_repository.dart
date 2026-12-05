@@ -30,4 +30,15 @@ abstract interface class UsuarioRepository {
 
   /// Reactiva una cuenta deshabilitada para que pueda volver a iniciar sesión.
   Future<Result<void>> reactivarUsuario(Usuario usuario);
+
+  /// Cambia el rol de [usuario] entre `persona`, `administrativo` y
+  /// `mantenimiento` (nunca hacia ni desde `superadministrador`).
+  ///
+  /// Si el usuario deja de ser `mantenimiento`, sus reportes tomados y sin
+  /// solucionar quedan sin asignar en la misma escritura atómica, para que
+  /// otro encargado los tome. Devuelve cuántos reportes se liberaron.
+  Future<Result<int>> cambiarRol({
+    required Usuario usuario,
+    required RolEnum nuevoRol,
+  });
 }

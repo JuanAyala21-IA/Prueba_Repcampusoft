@@ -15,8 +15,9 @@ import '../data/providers/usuario_providers.dart';
 /// Filtro de la lista por estado de la cuenta.
 enum _FiltroUsuarios { todos, activos, deshabilitados }
 
-/// Panel del superadministrador para crear, deshabilitar y reactivar cuentas de
-/// estudiantes, administrativos y encargados de mantenimiento.
+/// Panel del superadministrador para crear, cambiar de rol, deshabilitar y
+/// reactivar cuentas de estudiantes, administrativos y encargados de
+/// mantenimiento.
 class ManageUsersScreen extends ConsumerStatefulWidget {
   const ManageUsersScreen({super.key});
 
@@ -56,8 +57,7 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
     final AsyncValue<List<Usuario>> usuariosAsync = ref.watch(
       usuariosGestionProvider,
     );
-    final List<Usuario> usuarios =
-        usuariosAsync.value ?? const <Usuario>[];
+    final List<Usuario> usuarios = usuariosAsync.value ?? const <Usuario>[];
 
     return Scaffold(
       body: CurvedGreenBackground(
@@ -174,6 +174,9 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
                         final Usuario usuario = filtrados[index];
                         return _UsuarioCard(
                           usuario: usuario,
+                          onCambiarRol: usuario.esSuperadministrador
+                              ? null
+                              : () => _cambiarRol(context, ref, usuario),
                           onDeshabilitar:
                               usuario.activo && !usuario.esSuperadministrador
                               ? () => _confirmarDeshabilitacion(
@@ -201,6 +204,49 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
         ),
       ),
     );
+  }
+
+  /// Cambia el rol entre estudiante, administrativo y mantenimiento.
+  Future<void> _cambiarRol(
+    BuildContext context,
+    WidgetRef ref,
+    Usuario usuario,
+  ) async {
+    final RolEnum? nuevoRol = await showDialog<RolEnum>(
+      context: context,
+      builder: (_) => _CambiarRolDialog(usuario: usuario),
+    );
+    if (nuevoRol == null || nuevoRol == usuario.rol || !context.mounted) {
+      return;
+    }
+
+    final Result<int> resultado = await ref
+        .read(usuarioRepositoryProvider)
+        .cambiarRol(usuario: usuario, nuevoRol: nuevoRol);
+    if (!context.mounted) return;
+    switch (resultado) {
+      case Success(value: final int liberados):
+        final String extra = liberados == 0
+            ? ''
+            : liberados == 1
+            ? ' Se liberó 1 reporte asignado.'
+            : ' Se liberaron $liberados reportes asignados.';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Rol de ${usuario.nombre} actualizado a ${nuevoRol.etiqueta}.'
+              '$extra',
+            ),
+          ),
+        );
+      case Failure(message: final String mensaje):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(mensaje),
+            backgroundColor: AppColors.estadoPendiente,
+          ),
+        );
+    }
   }
 
   Future<void> _confirmarDeshabilitacion(
@@ -289,9 +335,8 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
   }) {
     switch (resultado) {
       case Success():
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(exito)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(exito)));
       case Failure():
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -335,14 +380,93 @@ class _FiltroChip extends StatelessWidget {
   }
 }
 
+/// Diálogo para elegir el nuevo rol de una cuenta.
+class _CambiarRolDialog extends StatefulWidget {
+  const _CambiarRolDialog({required this.usuario});
+
+  final Usuario usuario;
+
+  @override
+  State<_CambiarRolDialog> createState() => _CambiarRolDialogState();
+}
+
+class _CambiarRolDialogState extends State<_CambiarRolDialog> {
+  late RolEnum _seleccionado = widget.usuario.rol;
+
+  @override
+  Widget build(BuildContext context) {
+    final Usuario usuario = widget.usuario;
+    final bool cambia = _seleccionado != usuario.rol;
+    final bool liberaReportes =
+        usuario.rol == RolEnum.mantenimiento &&
+        _seleccionado != RolEnum.mantenimiento;
+    final String nombre = usuario.nombre.isEmpty
+        ? usuario.correo
+        : usuario.nombre;
+    return AlertDialog(
+      title: const Text('Cambiar rol'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$nombre tiene el rol ${usuario.rol.etiqueta}. '
+              'Elige su nuevo rol:',
+            ),
+            const SizedBox(height: 8),
+            for (final RolEnum rol in RolEnum.rolesGestionables)
+              ListTile(
+                key: ValueKey<String>('opcion-rol-${rol.nombreFirestore}'),
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  rol == _seleccionado
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: rol == _seleccionado
+                      ? AppColors.welcomeBackground
+                      : AppColors.textSecondary,
+                ),
+                title: Text(rol.etiqueta),
+                onTap: () => setState(() => _seleccionado = rol),
+              ),
+            if (liberaReportes) ...[
+              const SizedBox(height: 4),
+              const Text(
+                'Los reportes que tenga tomados y sin solucionar quedarán sin '
+                'asignar para que otro encargado de mantenimiento los tome.',
+                style: TextStyle(color: AppColors.estadoPendiente),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: cambia
+              ? () => Navigator.of(context).pop(_seleccionado)
+              : null,
+          child: const Text('Guardar rol'),
+        ),
+      ],
+    );
+  }
+}
+
 class _UsuarioCard extends StatelessWidget {
   const _UsuarioCard({
     required this.usuario,
+    this.onCambiarRol,
     this.onDeshabilitar,
     this.onReactivar,
   });
 
   final Usuario usuario;
+  final VoidCallback? onCambiarRol;
   final VoidCallback? onDeshabilitar;
   final VoidCallback? onReactivar;
 
@@ -394,6 +518,15 @@ class _UsuarioCard extends StatelessWidget {
               ],
             ),
           ),
+          if (onCambiarRol != null)
+            IconButton(
+              tooltip: 'Cambiar rol',
+              onPressed: onCambiarRol,
+              icon: const Icon(
+                Icons.swap_horiz_rounded,
+                color: AppColors.textPrimary,
+              ),
+            ),
           if (onDeshabilitar != null)
             IconButton(
               tooltip: 'Deshabilitar cuenta',

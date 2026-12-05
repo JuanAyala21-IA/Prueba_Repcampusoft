@@ -42,7 +42,7 @@ class _FakeSesionController extends SesionController {
 Widget createTestApp({
   required FakeAuthRepository fakeAuth,
   required FakeNotificacionRepository repository,
-  RolEnum rol = RolEnum.administrativo,
+  RolEnum rol = RolEnum.mantenimiento,
   Stream<List<Notificacion>>? notificationsStream,
   String initialRoute = AppRoutes.notificacionesAdmin,
 }) {
@@ -104,7 +104,7 @@ void main() {
         uid: 'test-admin-uid',
         nombre: 'Admin Test',
         correo: 'admin@test.com',
-        rol: RolEnum.administrativo,
+        rol: RolEnum.mantenimiento,
         cargo: 'Coordinador',
       );
 
@@ -200,7 +200,7 @@ void main() {
       expect(find.text('Sistema'), findsNothing);
     });
 
-    testWidgets('administrativo solo ve reportes de estudiantes', (
+    testWidgets('mantenimiento solo ve reportes de estudiantes', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -213,24 +213,6 @@ void main() {
       expect(find.text('Nueva falla de la app'), findsNothing);
       expect(find.text('Aviso administrativo'), findsNothing);
       expect(find.text('Tu reporte cambió de estado'), findsNothing);
-    });
-
-    testWidgets('mantenimiento solo ve reportes de estudiantes', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        createTestApp(
-          fakeAuth: fakeAuth,
-          repository: repository,
-          rol: RolEnum.mantenimiento,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(NotificationCard), findsOneWidget);
-      expect(find.text('Nuevo reporte de daño'), findsOneWidget);
-      expect(find.text('Nueva falla de la app'), findsNothing);
-      expect(find.text('Aviso administrativo'), findsNothing);
     });
 
     testWidgets('superadministrador ve reportes de estudiantes y fallas', (

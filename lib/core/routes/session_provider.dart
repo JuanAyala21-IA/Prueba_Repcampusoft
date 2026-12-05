@@ -132,13 +132,73 @@ class SesionController extends Notifier<Sesion> {
   /// cuenta que no corresponde y luego la expulsa.
   bool _validandoAcceso = false;
 
+  /// Escucha de `users/{uid}` mientras hay un perfil aplicado: un cambio de
+  /// rol o una deshabilitación hecha por el superadministrador se refleja al
+  /// instante (el router redirige al inicio del nuevo rol).
+  StreamSubscription<Usuario?>? _perfilSub;
+  String? _uidPerfilEscuchado;
+
   @override
   Sesion build() {
     final AuthRepository repo = ref.watch(authRepositoryProvider);
     _suscripcion?.cancel();
     _suscripcion = repo.authStateChanges().listen(_resolverEstado);
-    ref.onDispose(() => _suscripcion?.cancel());
+    ref.onDispose(() {
+      _suscripcion?.cancel();
+      _dejarDeEscucharPerfil();
+    });
+    listenSelf((_, Sesion sesion) {
+      final String? uid = sesion.uid;
+      final bool conPerfil =
+          sesion.estado == SesionEstado.rolAplicado ||
+          sesion.estado == SesionEstado.cuentaBloqueada;
+      if (conPerfil && uid != null) {
+        _escucharPerfil(uid);
+      } else {
+        _dejarDeEscucharPerfil();
+      }
+    });
     return const Sesion.sinSesion();
+  }
+
+  void _escucharPerfil(String uid) {
+    if (_uidPerfilEscuchado == uid && _perfilSub != null) return;
+    _dejarDeEscucharPerfil();
+    _uidPerfilEscuchado = uid;
+    _perfilSub = ref
+        .read(authRepositoryProvider)
+        .watchPerfil(uid)
+        .listen(
+          _aplicarCambioPerfil,
+          // Sin red o sin permiso se conserva el estado ya resuelto; las
+          // reglas de Firestore siguen aplicando el rol real.
+          onError: (Object _) {},
+        );
+  }
+
+  void _dejarDeEscucharPerfil() {
+    _perfilSub?.cancel();
+    _perfilSub = null;
+    _uidPerfilEscuchado = null;
+  }
+
+  /// Aplica a la sesión el rol/estado vigente de `users/{uid}`.
+  void _aplicarCambioPerfil(Usuario? perfil) {
+    if (perfil == null || _validandoAcceso) return;
+    final Sesion actual = state;
+    if (actual.uid != perfil.uid) return;
+    if (actual.estado != SesionEstado.rolAplicado &&
+        actual.estado != SesionEstado.cuentaBloqueada) {
+      return;
+    }
+    final Sesion nueva = perfil.activo
+        ? Sesion.rolAplicado(
+            uid: perfil.uid,
+            correo: perfil.correo,
+            rol: perfil.rol,
+          )
+        : Sesion.cuentaBloqueada(uid: perfil.uid, correo: perfil.correo);
+    if (nueva != actual) state = nueva;
   }
 
   Future<void> _resolverEstado(AuthUsuario? auth) async {

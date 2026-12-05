@@ -166,7 +166,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   const SizedBox(height: 24),
                   const Center(
                     child: Text(
-                      'UTS - Universitaria Tecnologica de Santander',
+                      'UTS - Unidades Tecnológicas de Santander',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white,

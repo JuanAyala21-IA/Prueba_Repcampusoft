@@ -277,7 +277,6 @@ const Set<String> rutasGestion = {
   AppRoutes.notificacionesAdmin,
   AppRoutes.editarPerfil,
   AppRoutes.cambiarContrasena,
-  AppRoutes.reportarFalla,
 };
 
 /// Mantenimiento comparte la gestión de reportes y además puede administrar

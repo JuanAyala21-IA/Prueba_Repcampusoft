@@ -154,6 +154,22 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Usuario?> obtenerPerfil(String uid) async => perfiles[uid];
 
+  final StreamController<Usuario> _perfilesRemotos =
+      StreamController<Usuario>.broadcast();
+
+  @override
+  Stream<Usuario?> watchPerfil(String uid) async* {
+    yield perfiles[uid];
+    yield* _perfilesRemotos.stream.where((Usuario u) => u.uid == uid);
+  }
+
+  /// Simula que el superadministrador modificó `users/{uid}` (rol o estado)
+  /// mientras el usuario tiene la sesión abierta.
+  void actualizarPerfilRemoto(Usuario perfil) {
+    perfiles[perfil.uid] = perfil;
+    _perfilesRemotos.add(perfil);
+  }
+
   @override
   Future<Result<RolEnum>> crearPerfil(Usuario perfil) async {
     final bool esSuperadministrador = whitelist.contains(

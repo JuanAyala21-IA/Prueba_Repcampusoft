@@ -1,11 +1,12 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/constants/limites_texto.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/estado_reporte_style.dart';
@@ -26,7 +27,8 @@ import '../../reportes/domain/historial_entry.dart';
 import '../../reportes/domain/reporte.dart';
 import '../../reportes/domain/reporte_repository.dart';
 
-/// Pantalla de gestión de un reporte por el administrativo (RF-15).
+/// Pantalla de gestión de un reporte por el encargado de mantenimiento
+/// (RF-15). El superadministrador la abre en modo solo lectura.
 /// Recibe [reportId] por parámetro de ruta: /gestion-reporte?reportId=...
 class ManageReportScreen extends ConsumerWidget {
   const ManageReportScreen({super.key});
@@ -335,7 +337,6 @@ class _GestionReporteState extends ConsumerState<_GestionReporte> {
     final reporte = widget.reporte;
     final estadoActual = reporte.estado.valorFirestore;
     final Sesion sesion = ref.watch(sesionProvider);
-    final bool esAdministrativo = sesion.rol == RolEnum.administrativo;
     final bool esMantenimiento = sesion.rol == RolEnum.mantenimiento;
     final Set<String> destinosPermitidos = _transicionesPermitidas(
       estadoActual,
@@ -352,8 +353,9 @@ class _GestionReporteState extends ConsumerState<_GestionReporte> {
     final Uint8List? evidenciaBytes = _evidenciaBase64 == null
         ? null
         : base64Decode(_evidenciaBase64!);
-    final bool puedeGestionar =
-        esAdministrativo || (esMantenimiento && asignadoAMi);
+    // Solo el encargado de mantenimiento asignado gestiona el reporte. El rol
+    // administrativo tiene los mismos permisos que el estudiante.
+    final bool puedeGestionar = esMantenimiento && asignadoAMi;
 
     return Scaffold(
       body: CurvedGreenBackground(
@@ -473,7 +475,7 @@ class _GestionReporteState extends ConsumerState<_GestionReporte> {
                       // Divider antes de sección gestión
                       Divider(color: AppColors.divider),
                       const SizedBox(height: 16),
-                      // Sección de gestión (solo administrativo/mantenimiento)
+                      // Sección de gestión (solo mantenimiento asignado)
                       Text(
                         puedeGestionar
                             ? 'Cambiar estado'
@@ -579,8 +581,8 @@ class _GestionReporteState extends ConsumerState<_GestionReporte> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  'Vista de solo lectura. Los administrativos y el '
-                                  'personal de mantenimiento son quienes actualizan '
+                                  'Vista de solo lectura. El personal de '
+                                  'mantenimiento asignado es quien actualiza '
                                   'el estado de los reportes.',
                                   style: AppTypography.textTheme.bodyMedium,
                                 ),
@@ -669,6 +671,11 @@ class _GestionReporteState extends ConsumerState<_GestionReporte> {
                         TextField(
                           controller: _observacionController,
                           maxLines: 3,
+                          inputFormatters: <TextInputFormatter>[
+                            LimitesTexto.maximo(
+                              LimitesTexto.observacionMantenimiento,
+                            ),
+                          ],
                           decoration: InputDecoration(
                             hintText: 'Observación opcional...',
                             hintStyle: TextStyle(

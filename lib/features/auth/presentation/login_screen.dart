@@ -192,7 +192,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 24),
                   const Text(
-                    'UTS - Universitaria Tecnologia de Santander',
+                    'UTS - Unidades Tecnológicas de Santander',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,

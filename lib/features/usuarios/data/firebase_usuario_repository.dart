@@ -191,6 +191,100 @@ class FirebaseUsuarioRepository implements UsuarioRepository {
     }
   }
 
+  /// Firestore admite hasta 500 escrituras por batch; se deja margen para el
+  /// documento del usuario.
+  static const int _maxReportesPorBatch = 450;
+
+  @override
+  Future<Result<int>> cambiarRol({
+    required Usuario usuario,
+    required RolEnum nuevoRol,
+  }) async {
+    if (usuario.rol == RolEnum.superadministrador ||
+        !RolEnum.rolesGestionables.contains(nuevoRol)) {
+      return const Failure(
+        'Solo se puede cambiar entre estudiante, administrativo y '
+        'mantenimiento.',
+      );
+    }
+    if (usuario.rol == nuevoRol) {
+      return const Failure('El usuario ya tiene ese rol.');
+    }
+    if (_auth.currentUser?.uid == usuario.uid) {
+      return const Failure('No puedes cambiar tu propio rol.');
+    }
+
+    final bool dejaMantenimiento =
+        usuario.rol == RolEnum.mantenimiento &&
+        nuevoRol != RolEnum.mantenimiento;
+
+    try {
+      final List<DocumentReference<Map<String, dynamic>>> liberar =
+          dejaMantenimiento
+          ? await _reportesAbiertosAsignados(usuario.uid)
+          : const <DocumentReference<Map<String, dynamic>>>[];
+      if (liberar.length > _maxReportesPorBatch) {
+        return const Failure(
+          'El encargado tiene demasiados reportes asignados para liberarlos '
+          'en una sola operación.',
+        );
+      }
+
+      // Cambio de rol y liberación de reportes en una sola escritura atómica:
+      // nunca queda un reporte asignado a alguien que ya no es mantenimiento.
+      final WriteBatch batch = _firestore.batch();
+      batch.update(_firestore.collection('users').doc(usuario.uid), {
+        'rol': nuevoRol.nombreFirestore,
+        'rolActualizadoEn': FieldValue.serverTimestamp(),
+        'actualizadoEn': FieldValue.serverTimestamp(),
+      });
+      for (final DocumentReference<Map<String, dynamic>> reporte in liberar) {
+        batch.update(reporte, _datosLiberacion());
+      }
+      await batch.commit();
+
+      int liberados = liberar.length;
+      if (dejaMantenimiento) {
+        // Si el encargado tomó otro reporte entre la consulta y el commit, se
+        // libera ahora (ya no es mantenimiento, así que no puede tomar más).
+        final List<DocumentReference<Map<String, dynamic>>> rezagados =
+            await _reportesAbiertosAsignados(usuario.uid);
+        if (rezagados.isNotEmpty) {
+          final WriteBatch extra = _firestore.batch();
+          for (final DocumentReference<Map<String, dynamic>> reporte
+              in rezagados.take(_maxReportesPorBatch)) {
+            extra.update(reporte, _datosLiberacion());
+          }
+          await extra.commit();
+          liberados += rezagados.length;
+        }
+      }
+      return Success(liberados);
+    } on FirebaseException catch (error) {
+      return Failure(mensajeFirebase(error));
+    }
+  }
+
+  /// Reportes tomados por [uid] que todavía no están solucionados.
+  Future<List<DocumentReference<Map<String, dynamic>>>>
+  _reportesAbiertosAsignados(String uid) async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await _firestore
+        .collection('reports')
+        .where('asignadoA', isEqualTo: uid)
+        .get();
+    return snapshot.docs
+        .where((doc) => doc.data()['estado'] != 'Solucionado')
+        .map((doc) => doc.reference)
+        .toList();
+  }
+
+  Map<String, Object> _datosLiberacion() => <String, Object>{
+    'asignadoA': FieldValue.delete(),
+    'asignadoNombre': FieldValue.delete(),
+    'asignadoEn': FieldValue.delete(),
+    'actualizadoEn': FieldValue.serverTimestamp(),
+  };
+
   Usuario _mapUsuario(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? const <String, dynamic>{};
     return Usuario(

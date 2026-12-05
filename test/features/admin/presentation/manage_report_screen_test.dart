@@ -21,8 +21,8 @@ void main() {
     Widget createTestWidget({
       required Stream<Reporte?> reporteStream,
       required Stream<List<HistorialEntry>> historialStream,
-      RolEnum rol = RolEnum.administrativo,
-      String uid = 'admin-uid',
+      RolEnum rol = RolEnum.mantenimiento,
+      String uid = 'mant-uid',
     }) {
       return ProviderScope(
         overrides: [
@@ -54,6 +54,7 @@ void main() {
         final reporte = Reporte(
           reporteId: 'test-report-id',
           uid: 'autor-uid',
+          asignadoA: 'mant-uid',
           correoAutor: 'autor@example.com',
           tipoDano: 'Silla dañada',
           tipoUbicacion: TipoEspacio.aula,
@@ -124,6 +125,7 @@ void main() {
       final reporte = Reporte(
         reporteId: 'test-report-id',
         uid: 'autor-uid',
+        asignadoA: 'mant-uid',
         correoAutor: 'autor@example.com',
         tipoDano: 'Lámpara averiada',
         tipoUbicacion: TipoEspacio.aula,
@@ -160,6 +162,7 @@ void main() {
       final reporte = Reporte(
         reporteId: 'test-report-id',
         uid: 'autor-uid',
+        asignadoA: 'mant-uid',
         correoAutor: 'autor@example.com',
         tipoDano: 'Puerta dañada',
         tipoUbicacion: TipoEspacio.aula,
@@ -196,6 +199,7 @@ void main() {
         final reporte = Reporte(
           reporteId: 'test-report-id',
           uid: 'autor-uid',
+          asignadoA: 'mant-uid',
           correoAutor: 'autor@example.com',
           tipoDano: 'Silla dañada',
           tipoUbicacion: TipoEspacio.aula,
@@ -231,6 +235,7 @@ void main() {
         final reporte = Reporte(
           reporteId: 'test-report-id',
           uid: 'autor-uid',
+          asignadoA: 'mant-uid',
           correoAutor: 'autor@example.com',
           tipoDano: 'Silla dañada',
           tipoUbicacion: TipoEspacio.aula,
@@ -313,6 +318,7 @@ void main() {
         final reporte = Reporte(
           reporteId: 'test-report-id',
           uid: 'autor-uid',
+          asignadoA: 'mant-uid',
           correoAutor: 'autor@example.com',
           tipoDano: 'Silla dañada',
           tipoUbicacion: TipoEspacio.aula,
@@ -464,6 +470,40 @@ void main() {
       expect(find.text('Tomar reporte'), findsNothing);
       expect(find.text('Marta'), findsOneWidget);
     });
+
+    testWidgets(
+      'administrativo: tiene los permisos del estudiante, no gestiona reportes',
+      (tester) async {
+        final reporte = Reporte(
+          reporteId: 'test-report-id',
+          uid: 'autor-uid',
+          correoAutor: 'autor@example.com',
+          tipoDano: 'Silla dañada',
+          tipoUbicacion: TipoEspacio.aula,
+          edificio: 'Edificio A',
+          piso: 'Piso 4',
+          espacio: 'Salón 402 A',
+          descripcion: 'Silla con tornillos sueltos',
+          estado: EstadoReporte.pendiente,
+          tieneFoto: false,
+          creadoEn: DateTime(2026, 9, 8, 10, 30),
+        );
+
+        await tester.pumpWidget(
+          createTestWidget(
+            reporteStream: Stream.value(reporte),
+            historialStream: Stream.value(<HistorialEntry>[]),
+            rol: RolEnum.administrativo,
+            uid: 'admin-uid',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ChoiceChip), findsNothing);
+        expect(find.text('Tomar reporte'), findsNothing);
+        expect(find.text('Guardar cambios'), findsNothing);
+      },
+    );
   });
 }
 

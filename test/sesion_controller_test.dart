@@ -299,11 +299,7 @@ void main() {
   });
 
   group('Tipo de acceso en el inicio de sesión', () {
-    void sembrarPerfil(
-      FakeAuthRepository fake,
-      String correo,
-      RolEnum rol,
-    ) {
+    void sembrarPerfil(FakeAuthRepository fake, String correo, RolEnum rol) {
       fake.verificadoPorCorreo[correo] = true;
       fake.perfiles['uid-$correo'] = Usuario(
         uid: 'uid-$correo',
@@ -374,52 +370,52 @@ void main() {
       expect(fake.usuarioActual(), isNull);
     });
 
-    test('mantenimiento y superadministrador entran como administrativo', () async {
-      for (final RolEnum rol in [
-        RolEnum.mantenimiento,
-        RolEnum.superadministrador,
-      ]) {
-        final FakeAuthRepository fake = FakeAuthRepository();
-        sembrarPerfil(fake, '${rol.nombreFirestore}@uts.edu.co', rol);
-        final ProviderContainer container = crearContainer(fake);
-        addTearDown(container.dispose);
-
-        final String? error = await container
-            .read(sesionProvider.notifier)
-            .iniciarSesion(
-              correo: '${rol.nombreFirestore}@uts.edu.co',
-              contrasena: 'secreta1',
-              acceso: TipoAcceso.administrativo,
-            );
-
-        expect(error, isNull, reason: rol.nombreFirestore);
-        await pump();
-        expect(container.read(sesionProvider).rol, rol);
-      }
-    });
-
     test(
-      'acceso administrativo sin perfil no permite continuar',
+      'mantenimiento y superadministrador entran como administrativo',
       () async {
-        final FakeAuthRepository fake = FakeAuthRepository();
-        fake.verificadoPorCorreo['nuevo@uts.edu.co'] = true;
-        final ProviderContainer container = crearContainer(fake);
-        addTearDown(container.dispose);
+        for (final RolEnum rol in [
+          RolEnum.mantenimiento,
+          RolEnum.superadministrador,
+        ]) {
+          final FakeAuthRepository fake = FakeAuthRepository();
+          sembrarPerfil(fake, '${rol.nombreFirestore}@uts.edu.co', rol);
+          final ProviderContainer container = crearContainer(fake);
+          addTearDown(container.dispose);
 
-        final String? error = await container
-            .read(sesionProvider.notifier)
-            .iniciarSesion(
-              correo: 'nuevo@uts.edu.co',
-              contrasena: 'secreta1',
-              acceso: TipoAcceso.administrativo,
-            );
+          final String? error = await container
+              .read(sesionProvider.notifier)
+              .iniciarSesion(
+                correo: '${rol.nombreFirestore}@uts.edu.co',
+                contrasena: 'secreta1',
+                acceso: TipoAcceso.administrativo,
+              );
 
-        expect(error, contains('cuenta administrativa'));
-        await pump();
-        expect(container.read(sesionProvider).estado, SesionEstado.sinSesion);
-        expect(fake.usuarioActual(), isNull);
+          expect(error, isNull, reason: rol.nombreFirestore);
+          await pump();
+          expect(container.read(sesionProvider).rol, rol);
+        }
       },
     );
+
+    test('acceso administrativo sin perfil no permite continuar', () async {
+      final FakeAuthRepository fake = FakeAuthRepository();
+      fake.verificadoPorCorreo['nuevo@uts.edu.co'] = true;
+      final ProviderContainer container = crearContainer(fake);
+      addTearDown(container.dispose);
+
+      final String? error = await container
+          .read(sesionProvider.notifier)
+          .iniciarSesion(
+            correo: 'nuevo@uts.edu.co',
+            contrasena: 'secreta1',
+            acceso: TipoAcceso.administrativo,
+          );
+
+      expect(error, contains('cuenta administrativa'));
+      await pump();
+      expect(container.read(sesionProvider).estado, SesionEstado.sinSesion);
+      expect(fake.usuarioActual(), isNull);
+    });
 
     test('Google respeta el tipo de acceso elegido', () async {
       final FakeAuthRepository fake = FakeAuthRepository();
@@ -439,6 +435,93 @@ void main() {
       await pump();
       expect(container.read(sesionProvider).estado, SesionEstado.sinSesion);
       expect(fake.usuarioActual(), isNull);
+    });
+  });
+
+  group('Cambio de rol en vivo por el superadministrador', () {
+    Future<(FakeAuthRepository, ProviderContainer, String)>
+    sesionDeAna() async {
+      final FakeAuthRepository fake = FakeAuthRepository();
+      final ProviderContainer container = crearContainer(fake);
+      final notifier = container.read(sesionProvider.notifier);
+      await notifier.registrar(
+        nombre: 'Ana',
+        correo: 'ana@ejemplo.com',
+        contrasena: 'secreta1',
+      );
+      fake.marcarVerificado('ana@ejemplo.com');
+      await notifier.completarVerificacion();
+      await pump();
+      final Sesion sesion = container.read(sesionProvider);
+      expect(sesion.estado, SesionEstado.rolAplicado);
+      // Toda cuenta autorregistrada nace como estudiante.
+      expect(sesion.rol, RolEnum.persona);
+      return (fake, container, sesion.uid!);
+    }
+
+    test('el nuevo rol se aplica sin volver a iniciar sesión', () async {
+      final (fake, container, uid) = await sesionDeAna();
+      addTearDown(container.dispose);
+
+      fake.actualizarPerfilRemoto(
+        Usuario(
+          uid: uid,
+          nombre: 'Ana',
+          correo: 'ana@ejemplo.com',
+          rol: RolEnum.mantenimiento,
+        ),
+      );
+      await pump();
+      expect(container.read(sesionProvider).rol, RolEnum.mantenimiento);
+
+      fake.actualizarPerfilRemoto(
+        Usuario(
+          uid: uid,
+          nombre: 'Ana',
+          correo: 'ana@ejemplo.com',
+          rol: RolEnum.persona,
+        ),
+      );
+      await pump();
+      expect(container.read(sesionProvider).rol, RolEnum.persona);
+    });
+
+    test('una deshabilitación en vivo bloquea la cuenta', () async {
+      final (fake, container, uid) = await sesionDeAna();
+      addTearDown(container.dispose);
+
+      fake.actualizarPerfilRemoto(
+        Usuario(
+          uid: uid,
+          nombre: 'Ana',
+          correo: 'ana@ejemplo.com',
+          rol: RolEnum.persona,
+          activo: false,
+        ),
+      );
+      await pump();
+      expect(
+        container.read(sesionProvider).estado,
+        SesionEstado.cuentaBloqueada,
+      );
+    });
+
+    test('tras cerrar sesión se ignoran cambios del perfil', () async {
+      final (fake, container, uid) = await sesionDeAna();
+      addTearDown(container.dispose);
+
+      await container.read(sesionProvider.notifier).cerrarSesion();
+      await pump();
+      fake.actualizarPerfilRemoto(
+        Usuario(
+          uid: uid,
+          nombre: 'Ana',
+          correo: 'ana@ejemplo.com',
+          rol: RolEnum.mantenimiento,
+        ),
+      );
+      await pump();
+      expect(container.read(sesionProvider).estado, SesionEstado.sinSesion);
     });
   });
 }

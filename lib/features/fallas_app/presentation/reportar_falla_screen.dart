@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/limites_texto.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/curved_green_background.dart';
@@ -99,6 +101,11 @@ class _ReportarFallaScreenState extends ConsumerState<ReportarFallaScreen> {
                                 etiqueta: '¿Qué falla viste en la app?',
                                 controlador: _mensaje,
                                 multiline: true,
+                                inputFormatters: <TextInputFormatter>[
+                                  LimitesTexto.maximo(
+                                    LimitesTexto.mensajeFalla,
+                                  ),
+                                ],
                                 validator: (v) => v == null || v.trim().isEmpty
                                     ? 'Describe la falla'
                                     : null,
@@ -107,6 +114,11 @@ class _ReportarFallaScreenState extends ConsumerState<ReportarFallaScreen> {
                               LabelledField(
                                 etiqueta: '¿En qué pantalla pasó? (opcional)',
                                 controlador: _pantalla,
+                                inputFormatters: <TextInputFormatter>[
+                                  LimitesTexto.maximo(
+                                    LimitesTexto.pantallaFalla,
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 24),
                               PrimaryButton(

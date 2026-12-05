@@ -92,7 +92,7 @@ Documento de referencia técnica y de diseño UI/UX basado en los prototipos vis
     - Enlace 3: "Ingresar como persona" (texto subrayado).
   - **Pie de pantalla**:
     - Línea divisoria discontinua blanca.
-    - Texto institucional: "UTS - Universitaria Tecnologia de Santander".
+    - Texto institucional: "UTS - Unidades Tecnológicas de Santander".
 - **Acciones y Navegación**:
   - *Tap en "Iniciar sesión"*: Valida credenciales y redirige a **Inicio Estudiante** (`4.png`) o **Inicio Administrativo** (`5.png`) según el rol del usuario.
   - *Tap en botón de ayuda (`?`)*: Lleva a **¿Qué es Repcampusoft?** (`2.png`).

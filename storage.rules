@@ -1,38 +1,103 @@
 rules_version = '2';
 
-// Reglas de Firebase Storage para las imÃ¡genes de los reportes.
+// Reglas de Firebase Storage para las imágenes de los reportes.
 //
-// Rutas (incluyen el uid del que sube para validar propiedad sin llamadas
-// entre servicios):
-//   reports/{uploaderUid}/{reportId}/foto.jpg
-//   reports/{uploaderUid}/{reportId}/solucion.jpg
+// Rutas (incluyen el uid de quien sube para validar la propiedad):
+//   reports/{uploaderUid}/{reportId}/foto.jpg      foto del daño (el autor)
+//   reports/{uploaderUid}/{reportId}/solucion.jpg  evidencia (mantenimiento)
 //
-// Las imÃ¡genes se suben comprimidas (mÃ¡x. 1280 px JPEG) y se limitan a 2 MB
-// como salvaguarda. La integridad de los metadatos (quiÃ©n puede registrar la
-// foto de un reporte) la siguen validando las reglas de Firestore.
+// Flujo de la app: primero sube la imagen y luego, en el mismo batch o
+// transacción que crea el reporte (o lo deja Solucionado), registra el
+// documento `reports/{reportId}/media/{foto|solucion}`.
+//
+// Una vez registrado ese documento la imagen es EVIDENCIA INMUTABLE: ya no se
+// puede reemplazar ni borrar. Antes de registrarse, quien la subió puede
+// reintentar la subida o borrarla (limpieza cuando el batch falla).
+//
+// Estas reglas consultan Firestore (`firestore.get` / `firestore.exists`):
+// la cuenta de servicio de Storage necesita el rol
+// `roles/firebaserules.firestoreServiceAgent` (docs/arquitectura.md §9).
+// LÍMITE: cada petición puede consultar como máximo 2 documentos DISTINTOS de
+// Firestore (el emulador no lo aplica; en producción se rechaza la petición).
 service firebase.storage {
   match /b/{bucket}/o {
     function isAuth() {
       return request.auth != null;
     }
 
-    function esImagenValida() {
-      return request.resource.size < 2 * 1024 * 1024
-        && request.resource.contentType != null
-        && request.resource.contentType.matches('image/.*');
+    function perfil() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid));
     }
 
-    match /reports/{uploaderUid}/{reportId}/{fileName} {
-      // Cualquier usuario autenticado puede ver las imÃ¡genes de los reportes.
-      allow read: if isAuth();
+    function tieneRol(roles) {
+      let p = perfil();
+      return p != null
+        && p.data.get('activo', true) != false
+        && p.data.rol in roles;
+    }
 
-      // Solo el dueÃ±o de la ruta puede subir/reemplazar sus imÃ¡genes.
+    function reporte(reportId) {
+      return firestore.get(/databases/(default)/documents/reports/$(reportId));
+    }
+
+    function mediaRegistrada(reportId, mediaId) {
+      return firestore.exists(/databases/(default)/documents/reports/$(reportId)/media/$(mediaId));
+    }
+
+    function esImagenValida() {
+      return request.resource.size > 0
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png'];
+    }
+
+    // Lectura con el SDK: quien subió la imagen, el autor del reporte y los
+    // roles de gestión. (La app muestra las fotos con la URL con token que
+    // guarda `media/*`, y ese documento ya está protegido por Firestore.)
+    function puedeVer(uploaderUid, reportId) {
+      return isAuth()
+        && (request.auth.uid == uploaderUid
+            || tieneRol(['mantenimiento', 'superadministrador'])
+            || reporte(reportId).data.uid == request.auth.uid);
+    }
+
+    // Foto del daño: la sube el estudiante/administrativo ANTES de crear el
+    // reporte. No se puede subir sobre un reporte que ya existe.
+    match /reports/{uploaderUid}/{reportId}/foto.jpg {
+      allow read: if puedeVer(uploaderUid, reportId);
+
       allow create, update: if isAuth()
         && request.auth.uid == uploaderUid
-        && fileName in ['foto.jpg', 'solucion.jpg']
-        && esImagenValida();
+        && tieneRol(['persona', 'administrativo'])
+        && esImagenValida()
+        // Si el reporte aún no existe, su media/foto tampoco (Firestore exige el
+        // reporte al registrarla y los reportes no se borran): no hace falta una
+        // tercera consulta (límite de Firebase: 2 documentos por petición).
+        && !firestore.exists(/databases/(default)/documents/reports/$(reportId));
 
-      allow delete: if isAuth() && request.auth.uid == uploaderUid;
+      allow delete: if isAuth()
+        && request.auth.uid == uploaderUid
+        && !mediaRegistrada(reportId, 'foto');
     }
+
+    // Evidencia de la solución: la sube SOLO el encargado asignado mientras el
+    // reporte aún no está solucionado.
+    match /reports/{uploaderUid}/{reportId}/solucion.jpg {
+      allow read: if puedeVer(uploaderUid, reportId);
+
+      allow create, update: if isAuth()
+        && request.auth.uid == uploaderUid
+        && tieneRol(['mantenimiento'])
+        && esImagenValida()
+        && reporte(reportId).data.get('asignadoA', '') == request.auth.uid
+        // En proceso implica que media/solucion aún no está registrada (se
+        // registra al pasar a Solucionado): máximo 2 documentos por petición.
+        && reporte(reportId).data.estado == 'En proceso';
+
+      allow delete: if isAuth()
+        && request.auth.uid == uploaderUid
+        && !mediaRegistrada(reportId, 'solucion');
+    }
+
+    // Cualquier otra ruta queda cerrada.
   }
 }

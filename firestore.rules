@@ -19,6 +19,34 @@ service cloud.firestore {
       return /databases/$(database)/documents/notifications/$(notifId);
     }
 
+    // Texto obligatorio: string no vacío y con un máximo de caracteres. Los
+    // límites coinciden con los de la app (`lib/core/constants/limites_texto.dart`).
+    function textoObligatorio(valor, max) {
+      return valor is string && valor.size() > 0 && valor.size() <= max;
+    }
+
+    // Campo de texto opcional: si viene, debe ser string con un máximo.
+    function textoOpcional(data, campo, max) {
+      return !(campo in data) || (data[campo] is string && data[campo].size() <= max);
+    }
+
+    // Metadatos de una imagen subida a Firebase Storage por quien escribe el
+    // documento. La ruta y la URL deben apuntar EXACTAMENTE al archivo del
+    // reporte en el bucket del proyecto (no a una imagen ajena ni a internet).
+    function imagenDeStorage(data, reportId, archivo, archivoRegex) {
+      return data.keys().hasOnly(['storagePath', 'downloadUrl', 'tamanoBytes', 'mimeType', 'creadoEn'])
+        && data.creadoEn == request.time
+        && data.storagePath == 'reports/' + request.auth.uid + '/' + reportId + '/' + archivo
+        && data.downloadUrl is string
+        && data.downloadUrl.matches(
+             'https://firebasestorage[.]googleapis[.]com/v0/b/repcampusoft[.]firebasestorage[.]app/o/reports%2F'
+             + request.auth.uid + '%2F' + reportId + '%2F' + archivoRegex + '[?].*')
+        && data.tamanoBytes is int
+        && data.tamanoBytes > 0
+        && data.tamanoBytes <= 2097152
+        && data.mimeType in ['image/jpeg', 'image/png'];
+    }
+
     function eventToEstado(evento) {
       return (evento == 'creado'      ? 'Pendiente' :
               evento == 'en_revision' ? 'En revision' :
@@ -43,13 +71,6 @@ service cloud.firestore {
     // error (no `null`). Ese error hacía que `isPersona()`/`isRol()` fallaran y
     // que la consulta de "Tus reportes" devolviera PERMISSION_DENIED para las
     // cuentas creadas antes de que existiera el campo `activo`.
-    function isActivo() {
-      let perfil = get(userDoc(request.auth.uid));
-      return isAuthenticated()
-        && perfil != null
-        && perfil.data.get('activo', true) != false;
-    }
-
     function isRol(rol) {
       let perfil = get(userDoc(request.auth.uid));
       return isAuthenticated()
@@ -63,15 +84,18 @@ service cloud.firestore {
     function isMantenimiento()    { return isRol('mantenimiento'); }
     function isSuperadministrador() { return isRol('superadministrador'); }
 
-    // Roles que pueden crear reportes y administrar los suyos. El rol
-    // administrativo comparte las funcionalidades del estudiante.
+    // Roles que pueden crear reportes y consultar SOLO los suyos. El rol
+    // administrativo tiene exactamente los mismos permisos que el estudiante
+    // (`persona`): no gestiona reportes ajenos ni cambia estados.
     function isReportante() {
       return isPersona() || isAdministrativo();
     }
 
-    // Administrativos y encargados de mantenimiento gestionan los reportes.
+    // Solo los encargados de mantenimiento gestionan los reportes (leer todos,
+    // tomar, cambiar estado, subir evidencia, buzón de gestión). El rol
+    // administrativo quedó excluido: comparte la experiencia del estudiante.
     function canManageReports() {
-      return isAdministrativo() || isMantenimiento();
+      return isMantenimiento();
     }
 
     // Mantenimiento y superadministrador administran los catálogos dinámicos.
@@ -137,7 +161,7 @@ service cloud.firestore {
 
       // El dueño actualiza sus datos personales, nunca su rol ni su estado.
       // `get('activo', true)` evita el error de campo inexistente en perfiles
-      // creados antes de que existiera `activo` (ver nota en isActivo()).
+      // creados antes de que existiera `activo` (ver nota en isRol()).
       allow update: if isAuthenticated()
         && request.auth.uid == uid
         && request.resource.data.rol == resource.data.rol
@@ -162,6 +186,19 @@ service cloud.firestore {
                'actualizadoEn',
              ])
         && request.resource.data.activo is bool;
+
+      // Cambio de rol por el superadministrador. Toda cuenta nace como
+      // `persona` (autorregistro) y SOLO el superadministrador la puede mover
+      // entre estudiante, administrativo y mantenimiento. Nunca hacia ni desde
+      // superadministrador, ni sobre su propia cuenta.
+      allow update: if isSuperadministrador()
+        && request.auth.uid != uid
+        && resource.data.rol in ['persona', 'administrativo', 'mantenimiento']
+        && request.resource.data.rol in ['persona', 'administrativo', 'mantenimiento']
+        && request.resource.data.rol != resource.data.rol
+        && request.resource.data.correo == resource.data.correo
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['rol', 'rolActualizadoEn', 'actualizadoEn']);
 
       allow delete: if false;
 
@@ -217,9 +254,27 @@ service cloud.firestore {
                  || isSuperadministrador();
 
       allow create: if isReportante()
+        // Solo los campos que escribe la app: impide crear el reporte ya
+        // "asignado" (`asignadoA` inventado lo dejaba bloqueado para siempre),
+        // "solucionado" o con evidencia falsa.
+        && request.resource.data.keys().hasOnly([
+             'uid', 'correoAutor', 'tipoDano', 'tipoUbicacion',
+             'tipoUbicacionNombre', 'edificio', 'piso', 'espacio', 'referencia',
+             'ubicacionTexto', 'descripcion', 'estado', 'tieneFoto', 'creadoEn'
+           ])
+        // La fecha la pone el servidor (no se puede antedatar).
+        && request.resource.data.creadoEn == request.time
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.correoAutor == request.auth.token.email
         && request.resource.data.estado == 'Pendiente'
+        && textoObligatorio(request.resource.data.tipoDano, 120)
+        && textoObligatorio(request.resource.data.espacio, 120)
+        && textoObligatorio(request.resource.data.ubicacionTexto, 600)
+        && textoObligatorio(request.resource.data.descripcion, 1000)
+        && textoOpcional(request.resource.data, 'tipoUbicacionNombre', 120)
+        && textoOpcional(request.resource.data, 'edificio', 120)
+        && textoOpcional(request.resource.data, 'piso', 60)
+        && textoOpcional(request.resource.data, 'referencia', 200)
         // Validación server-side doble (cliente ya valida): no vacíos.
         // Firestore Rules no tiene trim(), por eso se valida size()>0 y != "".
         // Cliente hace trim(); server descarta strings vacíos. Whitespace-only ("   ")
@@ -229,10 +284,6 @@ service cloud.firestore {
              'oficina', 'auditorio', 'biblioteca', 'cafeteria', 'escaleras',
              'ascensor', 'zona_exterior', 'parqueadero', 'acceso', 'otro'
            ]
-        && request.resource.data.espacio is string && request.resource.data.espacio.size() > 0 && request.resource.data.espacio != ""
-        && request.resource.data.ubicacionTexto is string && request.resource.data.ubicacionTexto.size() > 0 && request.resource.data.ubicacionTexto != ""
-        && request.resource.data.tipoDano is string && request.resource.data.tipoDano.size() > 0 && request.resource.data.tipoDano != ""
-        && request.resource.data.descripcion is string && request.resource.data.descripcion.size() > 0 && request.resource.data.descripcion != ""
         // Espacios interiores con piso: exigen edificio y piso (en
         // escaleras/ascensor el piso guarda el tramo o el piso/cabina
         // elegido). Auditorio y biblioteca no piden edificio ni piso;
@@ -274,27 +325,31 @@ service cloud.firestore {
         && request.resource.data.tieneFoto == true
         && existsAfter(/databases/$(database)/documents/reports/$(reportId)/media/foto);
 
-      // Gestión por administrativo: puede supervisar y actualizar cualquier
-      // reporte, esté o no asignado a un encargado de mantenimiento.
-      allow update: if isAdministrativo()
-        && isAllowedStateTransition(resource.data.estado, request.resource.data.estado)
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['estado', 'observacionAdmin', 'actualizadoEn', 'encargadoUid', 'encargadoNombre', 'tieneEvidenciaSolucion'])
-        && (request.resource.data.estado != 'Solucionado'
-            || (request.resource.data.encargadoUid == request.auth.uid
-                && request.resource.data.encargadoNombre is string
-                && request.resource.data.encargadoNombre.size() > 0
-                // La evidencia fotográfica es obligatoria al solucionar.
-                && request.resource.data.tieneEvidenciaSolucion == true
-                && existsAfter(/databases/$(database)/documents/reports/$(reportId)/media/solucion)));
+      // El rol administrativo NO tiene regla de update: igual que el
+      // estudiante, no puede modificar ningún reporte (ni los suyos).
 
       // El encargado de mantenimiento toma un reporte sin asignar. No cambia el
       // estado: solo se registra como responsable exclusivo.
       allow update: if isMantenimiento()
         && resource.data.get('asignadoA', '') == ''
         && request.resource.data.asignadoA == request.auth.uid
-        && request.resource.data.asignadoNombre is string
-        && request.resource.data.asignadoNombre.size() > 0
+        && textoObligatorio(request.resource.data.asignadoNombre, 120)
+        && request.resource.data.asignadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time
+        && request.resource.data.estado == resource.data.estado
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['asignadoA', 'asignadoNombre', 'asignadoEn', 'actualizadoEn']);
+
+      // Liberación por cambio de rol: el superadministrador deja sin asignar
+      // un reporte abierto cuyo encargado YA NO es mantenimiento (se valida
+      // con getAfter porque va en el mismo batch que el cambio de rol). No
+      // toca el estado ni ningún otro campo.
+      allow update: if isSuperadministrador()
+        && resource.data.get('asignadoA', '') != ''
+        && resource.data.estado != 'Solucionado'
+        && getAfter(userDoc(resource.data.asignadoA)).data.rol != 'mantenimiento'
+        && request.resource.data.get('asignadoA', '') == ''
+        && request.resource.data.get('asignadoNombre', '') == ''
         && request.resource.data.estado == resource.data.estado
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['asignadoA', 'asignadoNombre', 'asignadoEn', 'actualizadoEn']);
@@ -303,12 +358,17 @@ service cloud.firestore {
       allow update: if isMantenimiento()
         && resource.data.get('asignadoA', '') == request.auth.uid
         && isAllowedStateTransition(resource.data.estado, request.resource.data.estado)
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['estado', 'observacionAdmin', 'actualizadoEn', 'encargadoUid', 'encargadoNombre', 'tieneEvidenciaSolucion'])
+        && request.resource.data.actualizadoEn == request.time
+        && textoOpcional(request.resource.data, 'observacionAdmin', 500)
+        // Encargado y evidencia solo se registran al solucionar.
+        && (request.resource.data.estado == 'Solucionado'
+            ? request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['estado', 'observacionAdmin', 'actualizadoEn', 'encargadoUid', 'encargadoNombre', 'tieneEvidenciaSolucion'])
+            : request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['estado', 'observacionAdmin', 'actualizadoEn']))
         && (request.resource.data.estado != 'Solucionado'
             || (request.resource.data.encargadoUid == request.auth.uid
-                && request.resource.data.encargadoNombre is string
-                && request.resource.data.encargadoNombre.size() > 0
+                && textoObligatorio(request.resource.data.encargadoNombre, 120)
                 // La evidencia fotográfica es obligatoria al solucionar.
                 && request.resource.data.tieneEvidenciaSolucion == true
                 && existsAfter(/databases/$(database)/documents/reports/$(reportId)/media/solucion)));
@@ -321,20 +381,28 @@ service cloud.firestore {
                    || (isReportante()
                        && get(reportDoc(reportId)).data.uid == request.auth.uid);
 
-        allow create: if (canManageReports()
+        allow create: if request.resource.data.creadoEn == request.time
+                  && ((canManageReports()
+                          && request.resource.data.keys().hasOnly([
+                               'estadoAnterior', 'estadoNuevo', 'observacion',
+                               'adminUid', 'adminNombre', 'creadoEn'
+                             ])
                           && request.resource.data.estadoNuevo != request.resource.data.estadoAnterior
                           && get(reportDoc(reportId)).data.estado == request.resource.data.estadoAnterior
                           && getAfter(reportDoc(reportId)).data.estado == request.resource.data.estadoNuevo
                           && historialId == reportId + '_' + request.resource.data.estadoNuevo
                           && request.resource.data.adminUid == request.auth.uid
-                          && request.resource.data.adminNombre is string
-                          && request.resource.data.adminNombre.size() > 0)
+                          && textoObligatorio(request.resource.data.adminNombre, 120)
+                          && textoOpcional(request.resource.data, 'observacion', 500))
                      || (isReportante()
+                          && request.resource.data.keys().hasOnly([
+                               'estadoAnterior', 'estadoNuevo', 'creadoEn'
+                             ])
                           && request.resource.data.estadoAnterior == 'Pendiente'
                           && request.resource.data.estadoNuevo == 'Pendiente'
                           && historialId == reportId + '_inicial'
                           && !exists(reportDoc(reportId))
-                          && getAfter(reportDoc(reportId)).data.uid == request.auth.uid);
+                          && getAfter(reportDoc(reportId)).data.uid == request.auth.uid));
 
         allow update, delete: if false;
       }
@@ -345,46 +413,24 @@ service cloud.firestore {
                       || canManageReports()
                       || isSuperadministrador();
 
+        // La foto del daño: solo el autor, en el batch que crea el reporte.
+        // Ya no se acepta Base64 (formato antiguo; la app solo lee los
+        // documentos viejos que lo tengan).
         allow create: if isReportante()
           && mediaId == 'foto'
           && getAfter(reportDoc(reportId)).data.uid == request.auth.uid
-          && getAfter(reportDoc(reportId)).data.tieneFoto == true // T2/6.2 getAfter x2 sobre el MISMO reportDoc (uid + tieneFoto) = 2 accesos.
-          && (
-               // Formato nuevo: la imagen vive en Firebase Storage y el
-               // documento solo guarda ruta/URL/tamaño (no consume el límite
-               // de 1 MB de Firestore).
-               (request.resource.data.storagePath is string
-                && request.resource.data.storagePath.size() > 0
-                && request.resource.data.downloadUrl is string
-                && request.resource.data.downloadUrl.size() > 0)
-               // Compatibilidad con imágenes antiguas en Base64.
-               || (request.resource.data.base64 is string
-                   && request.resource.data.base64.size() <= 939520)
-             )
-          && request.resource.data.tamanoBytes is int
-          && request.resource.data.tamanoBytes <= 2097152
-          && request.resource.data.mimeType in ["image/jpeg", "image/png"]; // accesos: isPersona (user x2) + getAfter x2 = 4 <= 10.
+          && getAfter(reportDoc(reportId)).data.tieneFoto == true
+          && imagenDeStorage(request.resource.data, reportId, 'foto.jpg', 'foto[.]jpg');
 
-        // Evidencia de la solución: la sube el administrativo o el encargado de
-        // mantenimiento asignado dentro de la transacción que deja el reporte
-        // en `Solucionado`.
+        // Evidencia de la solución: la sube SOLO el encargado de mantenimiento
+        // asignado, dentro de la transacción que deja el reporte en
+        // `Solucionado`.
         allow create: if canManageReports()
           && mediaId == 'solucion'
           && getAfter(reportDoc(reportId)).data.estado == 'Solucionado'
           && getAfter(reportDoc(reportId)).data.tieneEvidenciaSolucion == true
-          && (isAdministrativo()
-              || getAfter(reportDoc(reportId)).data.get('asignadoA', '') == request.auth.uid)
-          && (
-               (request.resource.data.storagePath is string
-                && request.resource.data.storagePath.size() > 0
-                && request.resource.data.downloadUrl is string
-                && request.resource.data.downloadUrl.size() > 0)
-               || (request.resource.data.base64 is string
-                   && request.resource.data.base64.size() <= 939520)
-             )
-          && request.resource.data.tamanoBytes is int
-          && request.resource.data.tamanoBytes <= 2097152
-          && request.resource.data.mimeType in ["image/jpeg", "image/png"];
+          && getAfter(reportDoc(reportId)).data.get('asignadoA', '') == request.auth.uid
+          && imagenDeStorage(request.resource.data, reportId, 'solucion.jpg', 'solucion[.]jpg');
 
         allow update, delete: if false;
       }
@@ -392,6 +438,11 @@ service cloud.firestore {
 
     // ============ NOTIFICACIONES ============
     match /notifications/{notifId} {
+      // `destinoRol == 'administrativo'` es el nombre histórico del buzón de
+      // gestión. Se conserva por compatibilidad con los datos existentes, pero
+      // SOLO lo leen mantenimiento y el superadministrador: los usuarios con
+      // rol administrativo únicamente ven sus propias notificaciones
+      // (`uidDestino`), igual que el estudiante.
       allow read: if isAuthenticated()
         && (resource.data.uidDestino == request.auth.uid
             || (canManageReports()
@@ -405,10 +456,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
              ['tipo', 'titulo', 'mensaje', 'reportId', 'evento', 'estadoNuevo',
               'uidDestino', 'destinoRol', 'autorUid', 'fallaId', 'creadoEn'])
-        && request.resource.data.tipo in ['reporte', 'administrativo', 'sistema']
+        && request.resource.data.tipo in ['reporte', 'sistema']
+        && request.resource.data.creadoEn == request.time
+        && textoObligatorio(request.resource.data.titulo, 120)
+        && textoObligatorio(request.resource.data.mensaje, 1200)
         && (
              // Reporte creado por el estudiante o por un administrativo: va al
-             // buzón compartido de administrativos y mantenimiento.
+             // buzón de gestión (mantenimiento y superadministrador).
              (isReportante()
                && request.resource.data.destinoRol == 'administrativo'
                && request.resource.data.evento == 'creado'
@@ -416,6 +470,7 @@ service cloud.firestore {
                && request.resource.data.tipo == 'reporte'
                && request.resource.data.autorUid == request.auth.uid
                && request.resource.data.uidDestino == null
+               && request.resource.data.estadoNuevo == 'Pendiente'
                && !exists(reportDoc(request.resource.data.reportId))
                && getAfter(reportDoc(request.resource.data.reportId)).data.uid == request.auth.uid
                && getAfter(reportDoc(request.resource.data.reportId)).data.estado
@@ -427,15 +482,19 @@ service cloud.firestore {
                && request.resource.data.tipo == 'reporte'
                && request.resource.data.autorUid == request.auth.uid
                && request.resource.data.uidDestino == get(reportDoc(request.resource.data.reportId)).data.uid
+               // El estado anunciado debe ser el del evento (la Cloud Function
+               // arma el texto del push con `estadoNuevo`).
+               && request.resource.data.estadoNuevo == eventToEstado(request.resource.data.evento)
                && get(reportDoc(request.resource.data.reportId)).data.estado
                   != getAfter(reportDoc(request.resource.data.reportId)).data.estado
                && getAfter(reportDoc(request.resource.data.reportId)).data.estado
                   == eventToEstado(request.resource.data.evento))
-          || (canManageReports()
-               && request.resource.data.destinoRol == 'administrativo'
-               && request.resource.data.reportId == null
-               && request.resource.data.evento == null)
-          || (isReportante()
+          // (Se eliminó la regla de "avisos" libres de mantenimiento: la app
+          // no la usaba y permitía enviar push con cualquier texto a todo el
+          // buzón de gestión.)
+          // Falla de la app: la reportan estudiante, administrativo o el
+          // propio superadministrador. Mantenimiento NO reporta fallas.
+          || ((isReportante() || isSuperadministrador())
                && request.resource.data.destinoRol == 'superadministrador'
                && request.resource.data.tipo == 'sistema'
                && request.resource.data.fallaId != null
@@ -444,6 +503,9 @@ service cloud.firestore {
                && request.resource.data.uidDestino == null
                && request.resource.data.evento == null
                && request.resource.data.reportId == null
+               && request.resource.data.get('estadoNuevo', null) == null
+               && request.resource.data.titulo == 'Nueva falla de la app'
+               && request.resource.data.mensaje == getAfter(/databases/$(database)/documents/fallas_app/$(request.resource.data.fallaId)).data.mensaje
                && !exists(/databases/$(database)/documents/fallas_app/$(request.resource.data.fallaId))
                && getAfter(/databases/$(database)/documents/fallas_app/$(request.resource.data.fallaId)).data.uid == request.auth.uid)
         );
@@ -456,11 +518,14 @@ service cloud.firestore {
       // Solo el superadministrador revisa las fallas de la app.
       allow read: if isSuperadministrador();
 
-      allow create: if isActivo()
+      // Reportan fallas: estudiante, administrativo y superadministrador.
+      // El rol mantenimiento no tiene acceso a este módulo.
+      allow create: if (isReportante() || isSuperadministrador())
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.correo == request.auth.token.email
-        && request.resource.data.mensaje is string
-        && request.resource.data.mensaje.size() > 0
+        && textoObligatorio(request.resource.data.mensaje, 1000)
+        && textoOpcional(request.resource.data, 'pantalla', 120)
+        && request.resource.data.creadoEn == request.time
         && request.resource.data.keys().hasOnly(
              ['uid', 'correo', 'mensaje', 'pantalla', 'creadoEn',
               'plataforma', 'sistemaOperativo', 'dispositivo', 'versionApp'])

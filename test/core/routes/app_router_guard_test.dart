@@ -185,7 +185,6 @@ void main() {
         AppRoutes.notificacionesAdmin,
         AppRoutes.editarPerfil,
         AppRoutes.cambiarContrasena,
-        AppRoutes.reportarFalla,
         AppRoutes.reportarDanos,
       ]) {
         expect(redireccionPorSesion(sesion, ruta), isNull, reason: ruta);
@@ -198,6 +197,7 @@ void main() {
         AppRoutes.crearUsuario,
         AppRoutes.exportarReportes,
         AppRoutes.fallasApp,
+        AppRoutes.reportarFalla,
         AppRoutes.inicioEstudiante,
       ]) {
         expect(

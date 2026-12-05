@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/utils/results.dart';
@@ -152,6 +153,19 @@ class FirebaseAuthRepository implements AuthRepository {
         .collection('users')
         .doc(uid)
         .get();
+    return _mapPerfilDoc(doc);
+  }
+
+  @override
+  Stream<Usuario?> watchPerfil(String uid) {
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .snapshots()
+        .map(_mapPerfilDoc);
+  }
+
+  Usuario? _mapPerfilDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final Map<String, dynamic>? data = doc.data();
     if (data == null) return null;
     return Usuario(
@@ -211,8 +225,34 @@ class FirebaseAuthRepository implements AuthRepository {
     'actualizadoEn': FieldValue.serverTimestamp(),
   };
 
+  /// Desvincula este dispositivo de las notificaciones push de la cuenta que
+  /// cierra sesión. Debe ejecutarse ANTES de `signOut`: después, Firestore
+  /// rechaza la escritura (ya no hay sesión) y el token quedaba en el perfil
+  /// anterior, así que el celular seguía recibiendo los push de esa cuenta.
+  ///
+  /// Además se elimina el token FCM del dispositivo: cualquier copia que haya
+  /// quedado en otro perfil deja de ser válida y la Cloud Function la limpia.
+  Future<void> _desvincularPush() async {
+    final String? uid = _auth.currentUser?.uid;
+    if (uid != null) {
+      try {
+        await _firestore.collection('users').doc(uid).update({
+          'fcmToken': null,
+        });
+      } catch (_) {
+        // Sin red o sin perfil: se continúa con el cierre de sesión.
+      }
+    }
+    try {
+      await FirebaseMessaging.instance.deleteToken();
+    } catch (_) {
+      // FCM no disponible (p. ej. sin Google Play Services).
+    }
+  }
+
   @override
   Future<void> cerrarSesion() async {
+    await _desvincularPush();
     await _auth.signOut();
     try {
       // Limpia la credencial cacheada de Google para que el siguiente acceso

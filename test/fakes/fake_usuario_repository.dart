@@ -33,6 +33,7 @@ class FakeUsuarioRepository implements UsuarioRepository {
     this.resultadoCreacion,
     this.resultadoEliminacion = const Success<void>(null),
     this.resultadoReactivacion = const Success<void>(null),
+    this.resultadoCambioRol = const Success<int>(0),
   }) : _usuarios = List<Usuario>.of(usuarios);
 
   final StreamController<List<Usuario>> _controller =
@@ -45,11 +46,15 @@ class FakeUsuarioRepository implements UsuarioRepository {
   Result<Usuario>? resultadoCreacion;
   Result<void> resultadoEliminacion;
   Result<void> resultadoReactivacion;
+  Result<int> resultadoCambioRol;
 
   final List<CreacionUsuarioRegistrada> creaciones =
       <CreacionUsuarioRegistrada>[];
   final List<Usuario> eliminados = <Usuario>[];
   final List<Usuario> reactivados = <Usuario>[];
+
+  /// Cambios de rol solicitados: (usuario, nuevo rol).
+  final List<(Usuario, RolEnum)> cambiosRol = <(Usuario, RolEnum)>[];
 
   void emitir(List<Usuario> usuarios) {
     _usuarios = List<Usuario>.of(usuarios);
@@ -119,5 +124,14 @@ class FakeUsuarioRepository implements UsuarioRepository {
   Future<Result<void>> reactivarUsuario(Usuario usuario) async {
     reactivados.add(usuario);
     return resultadoReactivacion;
+  }
+
+  @override
+  Future<Result<int>> cambiarRol({
+    required Usuario usuario,
+    required RolEnum nuevoRol,
+  }) async {
+    cambiosRol.add((usuario, nuevoRol));
+    return resultadoCambioRol;
   }
 }

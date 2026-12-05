@@ -1,12 +1,13 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/catalogo_edificios.dart';
 import '../../../core/constants/catalogo_espacios.dart';
+import '../../../core/constants/limites_texto.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/routes/session_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -623,9 +624,13 @@ class _ReportDamageScreenState extends ConsumerState<ReportDamageScreen> {
                               // es descriptivo: sin números. Los campos que
                               // identifican un salón/laboratorio (p. ej. «203»)
                               // sí los necesitan.
-                              inputFormatters: _espacioSoloTexto
-                                  ? FiltrosTexto.textoReporte
-                                  : null,
+                              inputFormatters: <TextInputFormatter>[
+                                if (_espacioSoloTexto)
+                                  ...FiltrosTexto.textoReporte,
+                                LimitesTexto.maximo(
+                                  LimitesTexto.espacioReporte,
+                                ),
+                              ],
                               validator: (v) => _espacioSoloTexto
                                   ? Validators.textoReporte(
                                       v,
@@ -653,7 +658,12 @@ class _ReportDamageScreenState extends ConsumerState<ReportDamageScreen> {
                                   ? 'Referencia'
                                   : 'Referencia (opcional)',
                               hint: _hintReferencia,
-                              inputFormatters: FiltrosTexto.textoReporte,
+                              inputFormatters: <TextInputFormatter>[
+                                ...FiltrosTexto.textoReporte,
+                                LimitesTexto.maximo(
+                                  LimitesTexto.referenciaReporte,
+                                ),
+                              ],
                               validator: (v) => Validators.textoReporte(
                                 v,
                                 obligatorio: _referenciaObligatoria,
@@ -678,7 +688,10 @@ class _ReportDamageScreenState extends ConsumerState<ReportDamageScreen> {
                     etiqueta: 'Descripción',
                     hint: 'Detalla el estado del daño',
                     multiline: true,
-                    inputFormatters: FiltrosTexto.textoReporte,
+                    inputFormatters: <TextInputFormatter>[
+                      ...FiltrosTexto.textoReporte,
+                      LimitesTexto.maximo(LimitesTexto.descripcionReporte),
+                    ],
                     validator: (v) =>
                         Validators.textoReporte(v, obligatorio: true),
                   ),

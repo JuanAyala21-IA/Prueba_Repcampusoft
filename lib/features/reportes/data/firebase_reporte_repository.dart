@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import '../../../core/constants/catalogo_espacios.dart';
 import '../../../core/theme/estado_reporte_style.dart';
 import '../../../core/utils/result.dart';
+import '../../notificaciones/domain/textos_notificacion.dart';
 import '../domain/historial_entry.dart';
 import '../domain/reporte.dart';
 import '../domain/reporte_repository.dart';
@@ -119,10 +120,13 @@ class FirebaseReporteRepository implements ReporteRepository {
     final String notifId = '${reporteId}_creado';
     final Map<String, Object?> datosNotif = {
       'tipo': 'reporte',
-      'titulo': 'Nuevo reporte de daño',
-      'mensaje':
-          'Se registró tu reporte de ${borrador.tipoDano} en '
-          '$ubicacionTexto.',
+      // Va al buzón de gestión (mantenimiento y superadministrador): el texto
+      // no le habla al autor.
+      'titulo': TextosNotificacion.tituloNuevoReporte,
+      'mensaje': TextosNotificacion.mensajeNuevoReporte(
+        tipoDano: borrador.tipoDano,
+        ubicacion: ubicacionTexto,
+      ),
       'reportId': reporteId,
       'evento': 'creado',
       'estadoNuevo': 'Pendiente',
@@ -274,6 +278,20 @@ class FirebaseReporteRepository implements ReporteRepository {
     // guarda la ruta y el tamaño.
     ImagenAlmacenada? evidenciaAlmacenada;
     if (evidenciaBytes != null) {
+      // Reintento sobre un reporte que ya quedó solucionado (p. ej. doble
+      // toque o respuesta perdida por la red): NO se vuelve a subir la
+      // evidencia. Antes se sobrescribía la foto real y luego se borraba al
+      // fallar la transacción. Storage también lo bloquea ahora.
+      try {
+        final DocumentSnapshot<Map<String, dynamic>> actual = await reporteDoc(
+          reportId,
+        ).get();
+        if (actual.data()?['estado'] == 'Solucionado') {
+          return const Success(null);
+        }
+      } on FirebaseException catch (e) {
+        return Failure(e.message ?? 'No se pudo consultar el reporte.');
+      }
       try {
         evidenciaAlmacenada = await _almacenamiento.subirEvidenciaSolucion(
           reportId: reportId,
@@ -401,22 +419,13 @@ class FirebaseReporteRepository implements ReporteRepository {
         });
 
         // Crear notificación al AUTOR del reporte (uidDestino = uidAutor)
-        final titulo = switch (estadoNuevo) {
-          'En revision' => 'Reporte en revisi\u00f3n',
-          'En proceso' => 'Reporte en proceso',
-          'Solucionado' => 'Reporte solucionado',
-          _ => 'Actualizaci\u00f3n de reporte',
-        };
-        final mensaje = switch (estadoNuevo) {
-          'En revision' =>
-            'Tu reporte de $tipoDano en $ubicacion est\u00e1 siendo revisado.',
-          'En proceso' =>
-            'Tu reporte de $tipoDano en $ubicacion est\u00e1 en proceso de reparaci\u00f3n.',
-          'Solucionado' =>
-            'Tu reporte de $tipoDano en $ubicacion ha sido solucionado.',
-          _ =>
-            'Tu reporte de $tipoDano en $ubicacion cambi\u00f3 a $estadoNuevo.',
-        };
+        final titulo = TextosNotificacion.tituloCambioEstado(estadoNuevo);
+        final mensaje = TextosNotificacion.mensajeCambioEstado(
+          estadoNuevo: estadoNuevo,
+          tipoDano: tipoDano,
+          ubicacion: ubicacion,
+          observacion: observacion,
+        );
 
         transaction.set(notifDoc(notifId), {
           'tipo': 'reporte',
