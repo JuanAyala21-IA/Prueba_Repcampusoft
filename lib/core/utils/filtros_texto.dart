@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../constants/limites_texto.dart';
+
 /// Filtros de entrada reutilizables para los formularios.
 ///
 /// Se aplican mientras el usuario escribe (no solo al enviar) para que los
@@ -15,6 +17,7 @@ abstract final class FiltrosTexto {
 
   static final List<TextInputFormatter> nombre = <TextInputFormatter>[
     FilteringTextInputFormatter.allow(_nombre),
+    LengthLimitingTextInputFormatter(LimitesTexto.nombreUsuario),
   ];
 
   /// Textos libres de reportes: descripción, referencia y espacio «Otro».

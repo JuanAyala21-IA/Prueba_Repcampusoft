@@ -263,7 +263,7 @@ isAllowedStateTransition(actual, nuevo)  // Pendiente→En revision→En proceso
 | `reports` crear (propio, `Pendiente`, con `media/foto` en el mismo batch) | ✔ | ✔ | ✘ | ✘ |
 | `reports` leer | propios | propios | todos | todos |
 | `reports` tomar (asignarse) | ✘ | ✘ | ✔ si está sin asignar | ✘ |
-| `reports` liberar (quitar `asignadoA`) | ✘ | ✘ | ✘ | ✔ solo si el asignado ya no es mantenimiento y el reporte no está `Solucionado` |
+| `reports` liberar (quitar `asignadoA`) | ✘ | ✘ | ✘ | ✔ solo si el asignado ya no es mantenimiento o fue deshabilitado, y el reporte no está `Solucionado` |
 | `reports` cambiar estado | ✘ | **✘** | ✔ solo el asignado | ✘ |
 | `historial` leer | de sus reportes | de sus reportes | todos | todos |
 | `historial` crear `_inicial` (en el batch de creación) | ✔ | ✔ | ✘ | ✘ |
@@ -353,7 +353,8 @@ Notas:
 En **Gestión de usuarios**, cada cuenta (salvo la del superadministrador) tiene el botón **Cambiar rol**, que permite moverla entre Estudiante, Administrativo y Mantenimiento en cualquier dirección.
 
 - **Escritura atómica** (`FirebaseUsuarioRepository.cambiarRol`): en un mismo batch se actualiza `users/{uid}` (`rol`, `rolActualizadoEn`, `actualizadoEn`) y, si la cuenta **deja de ser mantenimiento**, se **liberan** sus reportes tomados y no solucionados (se borran `asignadoA`, `asignadoNombre` y `asignadoEn`; el estado no cambia), para que otro encargado los tome. Tras el commit se repite la consulta para liberar algún reporte tomado justo antes del cambio.
-- **Reglas**: el cambio de rol exige `isSuperadministrador()`, cuenta ajena, rol origen y destino en `persona`/`administrativo`/`mantenimiento` y solo esos campos. La liberación exige que el asignado ya no sea mantenimiento según `getAfter`, así el superadministrador nunca puede quitarle un reporte a un encargado activo.
+- **Reglas**: el cambio de rol exige `isSuperadministrador()`, cuenta ajena, rol origen y destino en `persona`/`administrativo`/`mantenimiento` y solo esos campos. La liberación exige que el asignado ya no sea mantenimiento (o esté deshabilitado) según `getAfter`, así el superadministrador nunca puede quitarle un reporte a un encargado activo.
+- **Deshabilitar a un encargado** (`FirebaseUsuarioRepository.eliminarUsuario`): igual que al quitarle el rol, en el mismo batch que `activo: false` se liberan sus reportes sin solucionar, para que otro encargado los tome; la regla de liberación acepta un asignado con `activo == false` (validado con `getAfter`).
 - **Efecto inmediato**: `SesionController` escucha `users/{uid}` (`AuthRepository.watchPerfil`) mientras hay sesión con perfil; si cambia el rol (o la cuenta se deshabilita) actualiza la sesión y el router lleva al usuario al inicio de su nuevo rol sin cerrar sesión. Las reglas aplican el rol nuevo desde el primer instante, porque leen el perfil en cada petición.
 - **Login posterior**: el selector de acceso sigue aplicando: con rol `persona` se entra por "Estudiante"; con `administrativo` o `mantenimiento`, por "Administrativo".
 

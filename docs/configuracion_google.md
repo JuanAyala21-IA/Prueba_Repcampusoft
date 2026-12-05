@@ -7,8 +7,8 @@ Firebase y cómo verificar el flujo de extremo a extremo.
 > **Resumen:** la app usa el **selector nativo de Google** (`google_sign_in` +
 > `signInWithCredential`), no el flujo web de Firebase. No se abre Chrome y no
 > hay Client Secret en la app. No se restringe el dominio del correo (decisión
-> del proyecto); el rol administrativo sigue dependiendo de
-> `admins_permitidos`.
+> del proyecto); el autorregistro crea cuentas `persona` y el rol
+> `superadministrador` depende de `super_admins_permitidos`.
 
 ## 1. Datos del proyecto
 
@@ -121,9 +121,10 @@ archivos (hay que permitir «instalar apps desconocidas»).
    la contraseña (no se vinculan cuentas automáticamente).
 6. **Cancelación:** cerrar la hoja de cuentas devuelve a Login con
    «Inicio de sesión cancelado.» y sin sesión abierta.
-7. **Rol administrativo:** solo se obtiene si el correo está en
-   `admins_permitidos`; cualquier otra cuenta queda como `persona` (la regla de
-   Firestore lo garantiza).
+7. **Rol:** el autorregistro (con Google o con contraseña) solo crea cuentas
+   `persona`; el rol `superadministrador` se habilita con un documento en
+   `super_admins_permitidos` y los roles `administrativo` y `mantenimiento` los
+   asigna un superadministrador activo. La regla de Firestore lo garantiza.
 
 ## 7. Verificación actual (31/10/2026)
 
@@ -163,9 +164,10 @@ archivos (hay que permitir «instalar apps desconocidas»).
 - **Sin restricción de dominio:** el proyecto acepta cualquier cuenta de
   Google (decisión explícita para poder probar con Gmail). El control de
   privilegios no depende del dominio.
-- **Rol administrativo:** `users/{uid}.rol == 'administrativo'` solo si el
-  correo existe en `admins_permitidos`. Las reglas lo validan en `create` y en
-  `update`.
+- **Roles:** el autorregistro solo crea `persona`. El rol `superadministrador`
+  exige un documento en `super_admins_permitidos` y los roles `administrativo` y
+  `mantenimiento` los asigna un superadministrador activo. Las reglas lo validan
+  en `create`; en `update` solo el superadministrador puede cambiar el rol (entre estudiante, administrativo y mantenimiento) y nadie puede cambiar el suyo.
 - **`emailVerified` de Google:** Firebase puede dejar ese campo en `false` para
   el proveedor. La app considera la identidad confiable porque Google ya validó
   el correo; `correoConfiable()` en `firestore.rules` incluye la excepción

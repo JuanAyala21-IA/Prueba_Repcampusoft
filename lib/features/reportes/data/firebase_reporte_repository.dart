@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 
 import '../../../core/constants/catalogo_espacios.dart';
+import '../../../core/constants/limites_texto.dart';
 import '../../../core/theme/estado_reporte_style.dart';
 import '../../../core/utils/result.dart';
 import '../../notificaciones/domain/textos_notificacion.dart';
@@ -321,6 +322,11 @@ class FirebaseReporteRepository implements ReporteRepository {
     if (adminNombre.isEmpty) {
       adminNombre = (usuario?.email ?? adminUid).trim();
     }
+    // firestore.rules limita `adminNombre` y `encargadoNombre` a 120.
+    adminNombre = LimitesTexto.recortar(
+      adminNombre,
+      LimitesTexto.nombreEncargado,
+    );
 
     // Si la transacción falla, no dejar la evidencia huérfana en Storage.
     Future<Result<void>> fallar(String mensaje) async {
@@ -500,6 +506,8 @@ class FirebaseReporteRepository implements ReporteRepository {
     if (nombre.isEmpty) {
       nombre = (usuario?.email ?? uid).trim();
     }
+    // firestore.rules limita `asignadoNombre` a 120 caracteres.
+    nombre = LimitesTexto.recortar(nombre, LimitesTexto.nombreEncargado);
 
     try {
       await _firestore.runTransaction((transaction) async {

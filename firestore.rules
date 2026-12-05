@@ -340,14 +340,15 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['asignadoA', 'asignadoNombre', 'asignadoEn', 'actualizadoEn']);
 
-      // Liberación por cambio de rol: el superadministrador deja sin asignar
-      // un reporte abierto cuyo encargado YA NO es mantenimiento (se valida
-      // con getAfter porque va en el mismo batch que el cambio de rol). No
-      // toca el estado ni ningún otro campo.
+      // Liberación: el superadministrador deja sin asignar un reporte abierto
+      // cuyo encargado YA NO es mantenimiento o fue DESACTIVADO (se valida con
+      // getAfter porque va en el mismo batch que el cambio de rol o la baja).
+      // No toca el estado ni ningún otro campo.
       allow update: if isSuperadministrador()
         && resource.data.get('asignadoA', '') != ''
         && resource.data.estado != 'Solucionado'
-        && getAfter(userDoc(resource.data.asignadoA)).data.rol != 'mantenimiento'
+        && (getAfter(userDoc(resource.data.asignadoA)).data.rol != 'mantenimiento'
+            || getAfter(userDoc(resource.data.asignadoA)).data.get('activo', true) == false)
         && request.resource.data.get('asignadoA', '') == ''
         && request.resource.data.get('asignadoNombre', '') == ''
         && request.resource.data.estado == resource.data.estado

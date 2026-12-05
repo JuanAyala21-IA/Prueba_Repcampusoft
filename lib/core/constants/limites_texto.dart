@@ -13,6 +13,19 @@ abstract final class LimitesTexto {
   static const int mensajeFalla = 1000;
   static const int pantallaFalla = 120;
 
+  /// Nombre de la persona (registro, perfil y creación de usuarios).
+  static const int nombreUsuario = 80;
+
+  /// Nombre del encargado que se copia en reportes e historial
+  /// (`asignadoNombre`, `adminNombre`, `encargadoNombre` en firestore.rules).
+  static const int nombreEncargado = 120;
+
+  /// Recorta [texto] a [caracteres] para cumplir los límites de las reglas.
+  static String recortar(String texto, int caracteres) =>
+      texto.length <= caracteres
+      ? texto
+      : texto.substring(0, caracteres).trim();
+
   static TextInputFormatter maximo(int caracteres) =>
       LengthLimitingTextInputFormatter(caracteres);
 }

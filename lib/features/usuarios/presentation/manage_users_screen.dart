@@ -260,7 +260,10 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
         title: const Text('Deshabilitar cuenta'),
         content: Text(
           '¿Deseas deshabilitar la cuenta de ${usuario.nombre} '
-          '(${usuario.correo})? No podrá iniciar sesión hasta que la reactives.',
+          '(${usuario.correo})? No podrá iniciar sesión hasta que la reactives.'
+          '${usuario.rol == RolEnum.mantenimiento ? ' Sus reportes sin '
+                    'solucionar quedarán libres para que otro encargado los '
+                    'tome.' : ''}',
         ),
         actions: [
           TextButton(

@@ -160,12 +160,31 @@ class FirebaseUsuarioRepository implements UsuarioRepository {
     if (_auth.currentUser?.uid == usuario.uid) {
       return const Failure('No puedes eliminar tu propia cuenta.');
     }
+    final bool esMantenimiento = usuario.rol == RolEnum.mantenimiento;
     try {
-      await _firestore.collection('users').doc(usuario.uid).update({
+      // Un encargado desactivado ya no puede atender sus reportes: se liberan
+      // en la misma escritura atómica para que otro encargado los pueda tomar.
+      final List<DocumentReference<Map<String, dynamic>>> liberar =
+          esMantenimiento
+          ? await _reportesAbiertosAsignados(usuario.uid)
+          : const <DocumentReference<Map<String, dynamic>>>[];
+      if (liberar.length > _maxReportesPorBatch) {
+        return const Failure(
+          'El encargado tiene demasiados reportes asignados para liberarlos '
+          'en una sola operación.',
+        );
+      }
+      final WriteBatch batch = _firestore.batch();
+      batch.update(_firestore.collection('users').doc(usuario.uid), {
         'activo': false,
         'eliminadoEn': FieldValue.serverTimestamp(),
         'actualizadoEn': FieldValue.serverTimestamp(),
       });
+      for (final DocumentReference<Map<String, dynamic>> reporte in liberar) {
+        batch.update(reporte, _datosLiberacion());
+      }
+      await batch.commit();
+      if (esMantenimiento) await _liberarRezagados(usuario.uid);
       return const Success(null);
     } on FirebaseException catch (error) {
       return Failure(mensajeFirebase(error));
@@ -245,24 +264,28 @@ class FirebaseUsuarioRepository implements UsuarioRepository {
 
       int liberados = liberar.length;
       if (dejaMantenimiento) {
-        // Si el encargado tomó otro reporte entre la consulta y el commit, se
-        // libera ahora (ya no es mantenimiento, así que no puede tomar más).
-        final List<DocumentReference<Map<String, dynamic>>> rezagados =
-            await _reportesAbiertosAsignados(usuario.uid);
-        if (rezagados.isNotEmpty) {
-          final WriteBatch extra = _firestore.batch();
-          for (final DocumentReference<Map<String, dynamic>> reporte
-              in rezagados.take(_maxReportesPorBatch)) {
-            extra.update(reporte, _datosLiberacion());
-          }
-          await extra.commit();
-          liberados += rezagados.length;
-        }
+        liberados += await _liberarRezagados(usuario.uid);
       }
       return Success(liberados);
     } on FirebaseException catch (error) {
       return Failure(mensajeFirebase(error));
     }
+  }
+
+  /// Libera los reportes que el encargado [uid] tomó entre la consulta y el
+  /// commit (ya no es mantenimiento o está inactivo, así que no puede tomar
+  /// más). Devuelve cuántos liberó.
+  Future<int> _liberarRezagados(String uid) async {
+    final List<DocumentReference<Map<String, dynamic>>> rezagados =
+        await _reportesAbiertosAsignados(uid);
+    if (rezagados.isEmpty) return 0;
+    final WriteBatch extra = _firestore.batch();
+    for (final DocumentReference<Map<String, dynamic>> reporte
+        in rezagados.take(_maxReportesPorBatch)) {
+      extra.update(reporte, _datosLiberacion());
+    }
+    await extra.commit();
+    return rezagados.length;
   }
 
   /// Reportes tomados por [uid] que todavía no están solucionados.

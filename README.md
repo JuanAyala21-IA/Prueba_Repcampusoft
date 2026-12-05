@@ -35,13 +35,13 @@ Valores en `users/{uid}.rol`:
 | Rol | Qué puede hacer |
 |---|---|
 | `persona` | Usuario/estudiante. Crea reportes propios, ve solo sus reportes, notificaciones propias, perfil, cambio de contraseña y puede reportar fallas. |
-| `administrativo` | Comparte la experiencia del estudiante. No tiene panel de gestión. Las reglas permiten algunas operaciones, pero la interfaz no las expone. |
+| `administrativo` | Mismos permisos que el estudiante, en la app y en las reglas: crea reportes propios, ve solo sus reportes y notificaciones y puede reportar fallas. No tiene panel de gestión. |
 | `mantenimiento` | Panel de gestión. Ve reportes sin asignar o asignados a él; toma reportes; avanza estado; agrega observación; adjunta evidencia de solución; administra catálogos. |
-| `superadministrador` | Gobierno global. Lee todos los usuarios y reportes; crea usuarios no privilegiados; deshabilita/reactiva; administra catálogos; revisa fallas; ve estadísticas; exporta CSV. No modifica reportes. |
+| `superadministrador` | Gobierno global. Lee todos los usuarios y reportes; crea usuarios no privilegiados; cambia el rol (estudiante, administrativo, mantenimiento); deshabilita/reactiva; administra catálogos; revisa fallas; ve estadísticas; exporta CSV. No modifica reportes. |
 
 **Panel.** `mantenimiento` y `superadministrador` entran a `/inicio-admin`. `administrativo` navega como `persona`. `mantenimiento` no gestiona usuarios ni exporta CSV; `superadministrador` no toma reportes ni cambia estado. `mantenimiento` no cambia estado de un reporte asignado a otra persona.
 
-**Asignación.** `administrativo`, `mantenimiento` y `persona` no se autorregistran salvo `persona`; un `superadministrador` crea las cuentas no privilegiadas. `superadministrador` no se crea desde la app: se siembra manualmente un documento `super_admins_permitidos/{correo-en-minusculas}` en Firestore Console antes del primer registro. La regla solo permite `rol: superadministrador` si ese documento existe. El rol no se puede cambiar después. Ver `docs/acceso-por-rol.md` y `docs/superadministrador.md`.
+**Asignación.** Todo el que se registra queda como `persona` (Estudiante). Solo el `superadministrador` cambia el rol entre estudiante, administrativo y mantenimiento desde Gestión de usuarios (el cambio aplica de inmediato y, si alguien deja mantenimiento o se deshabilita, sus reportes sin solucionar quedan libres); también puede crear cuentas de esos roles. `superadministrador` no se crea desde la app: se siembra manualmente un documento `super_admins_permitidos/{correo-en-minusculas}` en Firestore Console antes del primer registro. La regla solo permite `rol: superadministrador` si ese documento existe. El usuario no puede cambiar su propio rol. Ver `docs/acceso-por-rol.md` y `docs/superadministrador.md`.
 
 **Bloqueo.** `activo: false` envía la cuenta a `Cuenta deshabilitada`; no se borra la cuenta ni sus reportes. `superadministrador` no puede deshabilitarse ni deshabilitar a otro `superadministrador` desde la app. No hay borrado físico de usuarios.
 

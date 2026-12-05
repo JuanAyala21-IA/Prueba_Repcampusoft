@@ -91,8 +91,9 @@ consultas adicionales a Firestore.
   `reports/{id}`. Desde ese momento **solo esa persona** puede cambiar su
   estado; a los demás encargados de mantenimiento el reporte ya no les aparece
   en la lista.
-- El `administrativo` conserva la supervisión: puede ver y gestionar cualquier
-  reporte, esté o no asignado.
+- El `superadministrador` puede consultar cualquier reporte, esté o no
+  asignado, pero no lo modifica. El `administrativo` no gestiona reportes:
+  tiene los mismos permisos que el estudiante.
 - La toma se hace con una transacción: si dos encargados intentan tomarlo a la
   vez, solo uno gana y el otro recibe el aviso "Otro encargado ya tomó este
   reporte".
