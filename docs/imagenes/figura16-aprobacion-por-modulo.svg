@@ -4,8 +4,8 @@
 
   <!-- Encabezado -->
   <rect x="236" y="96" width="10" height="62" fill="#B8D400"/>
-  <text x="270" y="150" font-size="58" font-weight="800" fill="#111111">Figura 16. Porcentaje de aprobación por módulo</text>
-  <text x="270" y="205" font-size="34" fill="#555555">REPCAMPUSOFT · capítulo 5 · corrida final del 1 de diciembre de 2026 (329 casos)</text>
+  <text x="270" y="150" font-size="58" font-weight="800" fill="#111111">Porcentaje de aprobación por módulo</text>
+  <text x="270" y="205" font-size="34" fill="#555555">REPCAMPUSOFT · capítulo 5 · corrida final del 5 de diciembre de 2026 (344 casos)</text>
   <line x1="236" y1="240" x2="2314" y2="240" stroke="#D1D5DB" stroke-width="2"/>
 
   <!-- Eje y rejilla -->
@@ -34,7 +34,7 @@
     <rect x="700" y="356" width="1550" height="52" rx="8" fill="#B8D400"/>
     <text x="2274" y="392" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
     <!-- 2 -->
-    <text x="660" y="497" font-size="30" fill="#111111" text-anchor="end">Inicio y dashboards</text>
+    <text x="660" y="497" font-size="30" fill="#111111" text-anchor="end">Inicio y paneles por rol</text>
     <rect x="700" y="461" width="1550" height="52" rx="8" fill="#B8D400"/>
     <text x="2274" y="497" font-size="30" font-weight="700" fill="#111111">100,0 %</text>
     <!-- 3 -->
@@ -52,7 +52,7 @@
     <!-- 6 -->
     <text x="660" y="917" font-size="30" fill="#111111" text-anchor="end">Gestión administrativa</text>
     <rect x="700" y="881" width="1504" height="52" rx="8" fill="#E07A3F"/>
-    <text x="2228" y="917" font-size="30" font-weight="700" fill="#111111">97,0 %</text>
+    <text x="2228" y="917" font-size="30" font-weight="700" fill="#111111">97,1 %</text>
     <!-- 7 -->
     <text x="660" y="1022" font-size="30" fill="#111111" text-anchor="end">Notificaciones</text>
     <rect x="700" y="986" width="1550" height="52" rx="8" fill="#B8D400"/>
@@ -81,5 +81,5 @@
   <text x="306" y="1686" font-size="28" fill="#333333">Sin casos omitidos</text>
   <rect x="600" y="1662" width="26" height="26" rx="6" fill="#E07A3F"/>
   <text x="640" y="1686" font-size="28" fill="#333333">Con casos omitidos (2 y 1, respectivamente)</text>
-  <text x="1260" y="1686" font-size="28" fill="#333333">Total: 326 de 329 aprobados · 0 fallidos · 3 omitidos</text>
+  <text x="1260" y="1686" font-size="28" fill="#333333">Total: 341 de 344 aprobados · 0 fallidos · 3 omitidos</text>
 </svg>

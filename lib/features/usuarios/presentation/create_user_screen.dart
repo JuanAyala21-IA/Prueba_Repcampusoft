@@ -18,7 +18,8 @@ import '../data/providers/usuario_providers.dart';
 /// Formulario del superadministrador para crear una cuenta con rol
 /// `persona`, `administrativo` o `mantenimiento`.
 ///
-/// Los campos de cargo y dependencia solo aplican al rol administrativo.
+/// Cargo y dependencia se retiraron de la interfaz (RF-08): el formulario no
+/// los pide para ningún rol.
 class CreateUserScreen extends ConsumerStatefulWidget {
   const CreateUserScreen({super.key});
 
@@ -31,8 +32,6 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
   final _nombre = TextEditingController();
   final _correo = TextEditingController();
   final _contrasena = TextEditingController();
-  final _cargo = TextEditingController();
-  final _dependencia = TextEditingController();
   final _telefono = TextEditingController();
   RolEnum _rol = RolEnum.persona;
   bool _creando = false;
@@ -42,8 +41,6 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
     _nombre.dispose();
     _correo.dispose();
     _contrasena.dispose();
-    _cargo.dispose();
-    _dependencia.dispose();
     _telefono.dispose();
     super.dispose();
   }
@@ -53,7 +50,6 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _creando = true);
-    final bool esAdministrativo = _rol == RolEnum.administrativo;
     final Result<Usuario> resultado = await ref
         .read(usuarioRepositoryProvider)
         .crearUsuario(
@@ -61,9 +57,6 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
           correo: _correo.text,
           contrasena: _contrasena.text,
           rol: _rol,
-          // Cargo y dependencia solo existen para cuentas administrativas.
-          cargo: esAdministrativo ? _cargo.text : null,
-          dependencia: esAdministrativo ? _dependencia.text : null,
           telefono: _telefono.text,
         );
     if (!mounted) return;
@@ -101,7 +94,6 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bool esAdministrativo = _rol == RolEnum.administrativo;
     return Scaffold(
       body: CurvedGreenBackground(
         child: SafeArea(
@@ -158,30 +150,8 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
                         const SizedBox(height: 6),
                         _SelectorRol(
                           rol: _rol,
-                          onChanged: (rol) => setState(() {
-                            _rol = rol;
-                            if (rol != RolEnum.administrativo) {
-                              // Al cambiar a un rol sin cargo/dependencia se
-                              // limpian para no enviar datos ocultos.
-                              _cargo.clear();
-                              _dependencia.clear();
-                            }
-                          }),
+                          onChanged: (rol) => setState(() => _rol = rol),
                         ),
-                        if (esAdministrativo) ...[
-                          const SizedBox(height: 16),
-                          LabelledField(
-                            etiqueta: 'Cargo',
-                            controlador: _cargo,
-                            hint: 'Ej. Auxiliar administrativo',
-                          ),
-                          const SizedBox(height: 16),
-                          LabelledField(
-                            etiqueta: 'Dependencia / Área',
-                            controlador: _dependencia,
-                            hint: 'Ej. Oficina de infraestructura',
-                          ),
-                        ],
                         const SizedBox(height: 16),
                         LabelledField(
                           etiqueta: 'Teléfono (opcional)',

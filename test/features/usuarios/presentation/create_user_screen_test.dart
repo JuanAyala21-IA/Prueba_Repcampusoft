@@ -86,7 +86,7 @@ void main() {
       expect(find.text('Dependencia / Área'), findsNothing);
     });
 
-    testWidgets('elegir un rol de personal muestra cargo y dependencia', (
+    testWidgets('administrativo tampoco pide cargo ni dependencia (RF-08)', (
       tester,
     ) async {
       final repo = FakeUsuarioRepository();
@@ -95,8 +95,8 @@ void main() {
       await tester.tap(find.text('Administrativo'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cargo'), findsOneWidget);
-      expect(find.text('Dependencia / Área'), findsOneWidget);
+      expect(find.text('Cargo'), findsNothing);
+      expect(find.text('Dependencia / Área'), findsNothing);
     });
 
     testWidgets('mantenimiento no muestra cargo ni dependencia', (
@@ -112,22 +112,26 @@ void main() {
       expect(find.text('Dependencia / Área'), findsNothing);
     });
 
-    testWidgets(
-      'al cambiar de administrativo a mantenimiento se ocultan los campos',
-      (tester) async {
-        final repo = FakeUsuarioRepository();
-        await abrirFormulario(tester, repo);
+    testWidgets('crear un administrativo no envía cargo ni dependencia', (
+      tester,
+    ) async {
+      final repo = FakeUsuarioRepository();
+      await abrirFormulario(tester, repo);
 
-        await tester.tap(find.text('Administrativo'));
-        await tester.pumpAndSettle();
-        expect(find.text('Cargo'), findsOneWidget);
+      await tester.tap(find.text('Administrativo'));
+      await tester.pumpAndSettle();
+      await completarDatos(tester);
 
-        await tester.tap(find.text('Mantenimiento'));
-        await tester.pumpAndSettle();
-        expect(find.text('Cargo'), findsNothing);
-        expect(find.text('Dependencia / Área'), findsNothing);
-      },
-    );
+      final boton = find.text('CREAR USUARIO');
+      await tester.ensureVisible(boton);
+      await tester.pumpAndSettle();
+      await tester.tap(boton);
+      await tester.pumpAndSettle();
+
+      expect(repo.creaciones.single.rol, RolEnum.administrativo);
+      expect(repo.creaciones.single.cargo, isNull);
+      expect(repo.creaciones.single.dependencia, isNull);
+    });
 
     testWidgets('crea la cuenta con el rol seleccionado', (tester) async {
       final repo = FakeUsuarioRepository();
